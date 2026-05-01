@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage CR Election – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="gt-body">
+<div class="gt-bg-mesh"></div>
+<nav class="navbar gt-nav" id="mainNav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="{{ url_for('class_teacher_dashboard') }}" class="btn btn-outline gt-btn-outline btn-sm">Dashboard</a>
+    <a href="{{ url_for('teacher_logout') }}" class="btn btn-outline gt-btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="dashboard gt-dashboard">
+  <div class="dashboard-header reveal">
+    <h1>Manage <span>{{ election.title }}</span></h1>
+    <p>Review and manage nominations for this election.</p>
+  </div>
+
+  <div class="action-grid reveal" style="margin-bottom: 24px;">
+    <button class="btn btn-primary gt-btn-primary" onclick="openModal('teacherNominateModal')">Nominate Student Directly</button>
+    <a href="{{ url_for('results', election_id=election.id) }}" class="btn btn-outline gt-btn-outline">View Results</a>
+  </div>
+
+  <h2 class="section-title reveal">Nominations</h2>
+  <div class="table-wrapper reveal">
+    <table class="data-table">
+      <thead>
+        <tr><th>Student</th><th>Position</th><th>Manifesto</th><th>Achievements</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for n in nominations %}
+        <tr>
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="{{ url_for('static', filename='uploads/' + n.photo) }}" alt="Photo" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+              <div>
+                <strong>{{ n.username }}</strong><br>
+                <small>{{ n.roll_number }}</small>
+              </div>
+            </div>
+          </td>
+          <td><strong style="color:var(--primary);">{{ n.position }}</strong></td>
+          <td>{{ n.manifesto[:50] }}...</td>
+          <td>
+            <div style="max-width: 200px; max-height: 60px; overflow-y: auto; font-size: 0.85rem; color: var(--text-muted);">
+              <strong>Achievements:</strong><br>{{ n.achievements or 'None provided' }}
+            </div>
+          </td>
+          <td><span class="badge badge-{{ n.status.lower() }}">{{ n.status.capitalize() }}</span></td>
+          <td style="display:flex; gap:6px;">
+            {% if n.status == 'pending' %}
+            <form method="POST" action="{{ url_for('teacher_handle_nomination', nom_id=n.id, action='approve') }}">
+              <button class="btn btn-sm btn-success">Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('teacher_handle_nomination', nom_id=n.id, action='reject') }}">
+              <button class="btn btn-sm btn-danger">Reject</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;">No nominations submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<div class="modal-overlay" id="teacherNominateModal">
+  <div class="glass-card modal-content">
+    <div class="modal-header">
+      <h2>Nominate Student</h2>
+      <button class="modal-close" onclick="closeModal('teacherNominateModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('teacher_nominate_student') }}" enctype="multipart/form-data">
+      <input type="hidden" name="election_id" value="{{ election.id }}">
+      <div class="form-group">
+        <label>Select Student ({{ election.target_class }})</label>
+        <select name="student_id" required>
+          <option value="" disabled selected>-- Choose a student --</option>
+          {% for s in class_students %}
+          <option value="{{ s.roll_number }}">{{ s.username }} ({{ s.roll_number }})</option>
+          {% else %}
+          <option disabled>No students registered for this class yet</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Select Position</label>
+        <select name="position" required>
+          <option value="CR1">CR1</option>
+          <option value="CR2">CR2</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Profile Picture (Optional)</label>
+        <input type="file" name="photo" accept="image/*">
+      </div>
+      <div class="form-group">
+        <label>Achievements (Optional)</label>
+        <textarea name="achievements" rows="3" placeholder="Enter student achievements"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary gt-btn-primary" style="width:100%;">Nominate & Approve</button>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

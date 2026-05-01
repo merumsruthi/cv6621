@@ -1,0 +1,27 @@
+﻿<!-- Certificate Gallery Modal Component -->
+<div class="modal-overlay" id="certificateGalleryModal" style="z-index: 9999;">
+  <div class="glass-card modal-content" style="max-width: 800px;">
+    <div class="modal-header">
+      <h2 id="galleryCandidateName">Candidate Profile</h2>
+      <button class="modal-close" onclick="closeModal('certificateGalleryModal')">&times;</button>
+    </div>
+    
+    <div class="profile-details" style="margin-bottom:20px;">
+      <h4 style="color:var(--primary); margin-bottom:8px;">Manifesto</h4>
+      <p id="galleryManifesto" style="font-size:0.9rem; color:var(--text-muted); line-height:1.6; margin-bottom:16px;"></p>
+      
+      <h4 style="color:var(--primary); margin-bottom:8px;">Achievements</h4>
+      <p id="galleryAchievements" style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;"></p>
+    </div>
+
+    <h4 style="margin-bottom:12px; padding-top:16px; border-top:1px solid var(--border-glass);">Certificates & Evidences</h4>
+    <div id="galleryContainer" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:16px;">
+      <!-- Populated by JS -->
+    </div>
+    
+    <div id="noCertificatesMsg" style="display:none; color:var(--text-muted); font-size:0.9rem; padding:10px 0;">
+      No certificates uploaded.
+    </div>
+  </div>
+</div>
+

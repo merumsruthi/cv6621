@@ -1,0 +1,1100 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Login to CampusVote – Access your student or admin dashboard.">
+  <title>Login – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+  <style>
+
+    /* ══════════════════════════════════════════════════════════════
+       LOGIN PAGE — 3-column layout
+       LEFT: stats stacked | MIDDLE: login card | RIGHT: quotes
+    ══════════════════════════════════════════════════════════════ */
+
+    /* ── Full-page background ───────────────────────────────────── */
+    body.gt-body {
+      background: linear-gradient(160deg, #f0f9ff 0%, #fef9ee 50%, #fdf4ff 100%) !important;
+    }
+
+    /* Full-viewport wrapper so the grid fills the screen */
+    .login-page-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 88px 48px 48px;
+    }
+
+    .login-page {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 1fr minmax(0,420px) 1fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    /* ── Decorative blobs — bigger & more vivid ─────────────────── */
+    .q-blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(80px); pointer-events: none; z-index: -1;
+    }
+    .q-blob-1 { width:600px; height:600px; background:radial-gradient(circle,rgba(14,165,233,0.28),transparent 70%); top:-160px; left:-140px; animation:blobFloat 12s ease-in-out infinite; }
+    .q-blob-2 { width:480px; height:480px; background:radial-gradient(circle,rgba(234,88,12,0.22),transparent 70%); bottom:-100px; right:-80px; animation:blobFloat 16s ease-in-out infinite reverse; }
+    .q-blob-3 { width:340px; height:340px; background:radial-gradient(circle,rgba(139,92,246,0.20),transparent 70%); top:50%; left:50%; animation:blobFloat 10s ease-in-out infinite 3s; }
+    .q-blob-4 { width:280px; height:280px; background:radial-gradient(circle,rgba(16,185,129,0.16),transparent 70%); top:30%; right:5%; animation:blobFloat 14s ease-in-out infinite 1.5s; }
+    @keyframes blobFloat {
+      0%,100% { transform:translate(0,0) scale(1); }
+      50%      { transform:translate(24px,-24px) scale(1.06); }
+    }
+
+    /* ── LEFT: Stats column ─────────────────────────────────────── */
+    .login-stats-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeSlideRight 0.7s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    @keyframes fadeSlideRight {
+      from { opacity:0; transform:translateX(-24px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+
+    .login-brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 1.1rem; font-weight: 800;
+      background: linear-gradient(135deg, #0ea5e9, #ea580c);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    /* Each stat card gets a unique left-border accent colour */
+    .q-stat {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.90);
+      border-left: 4px solid #0ea5e9;   /* default — overridden per card */
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 20px rgba(14,165,233,0.10);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .q-stat:hover {
+      transform: translateX(5px);
+      box-shadow: 0 8px 28px rgba(14,165,233,0.18);
+    }
+    .q-stat:nth-child(2) { border-left-color: #0ea5e9; }
+    .q-stat:nth-child(3) { border-left-color: #10b981; }
+    .q-stat:nth-child(4) { border-left-color: #8b5cf6; }
+    .q-stat:nth-child(5) { border-left-color: #f97316; }
+
+    .q-stat-icon {
+      font-size: 1.4rem; flex-shrink: 0;
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .q-stat:nth-child(2) .q-stat-icon { background: rgba(14,165,233,0.12); }
+    .q-stat:nth-child(3) .q-stat-icon { background: rgba(16,185,129,0.12); }
+    .q-stat:nth-child(4) .q-stat-icon { background: rgba(139,92,246,0.12); }
+    .q-stat:nth-child(5) .q-stat-icon { background: rgba(249,115,22,0.12); }
+
+    .q-stat-body { display: flex; flex-direction: column; }
+    .q-stat-num {
+      font-size: 1.3rem; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, #0ea5e9, #ea580c);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .q-stat-lbl { font-size: 0.68rem; color: #64748b; margin-top: 3px; font-weight: 500; }
+
+    /* ── MIDDLE: Login card ─────────────────────────────────────── */
+    .login-form-panel {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255,255,255,0.95);
+      border-radius: 28px;
+      box-shadow:
+        0 24px 64px rgba(14,165,233,0.16),
+        0 4px 16px rgba(0,0,0,0.06),
+        inset 0 1px 0 rgba(255,255,255,1);
+      animation: fadeScaleIn 0.65s cubic-bezier(0.22,1,0.36,1) 0.1s both;
+      width: 100%;
+    }
+    @keyframes fadeScaleIn {
+      from { opacity:0; transform:scale(0.96) translateY(16px); }
+      to   { opacity:1; transform:scale(1) translateY(0); }
+    }
+
+    .login-form-inner { width: 100%; padding: 44px 40px 40px; }
+
+    /* ── RIGHT: Quotes column ───────────────────────────────────── */
+    .login-quotes {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeSlideLeft 0.7s cubic-bezier(0.22,1,0.36,1) 0.15s both;
+    }
+    @keyframes fadeSlideLeft {
+      from { opacity:0; transform:translateX(24px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+
+    .quote-card {
+      position: relative;
+      background: linear-gradient(145deg,
+        rgba(224,242,254,0.85) 0%,
+        rgba(255,247,237,0.80) 60%,
+        rgba(237,233,254,0.80) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.90);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow:
+        0 12px 40px rgba(14,165,233,0.14),
+        0 2px 8px rgba(139,92,246,0.08),
+        inset 0 1px 0 rgba(255,255,255,1);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Subtle corner accent on quote card */
+    .quote-card::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, rgba(14,165,233,0.18), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .quote-card::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; left: -30px;
+      width: 100px; height: 100px;
+      background: radial-gradient(circle, rgba(234,88,12,0.14), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .quote-icon {
+      font-size: 2.8rem; margin-bottom: 14px; display: block;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      filter: drop-shadow(0 4px 10px rgba(14,165,233,0.22));
+    }
+    .quote-icon.fading { opacity:0; transform:scale(0.82); }
+    .quote-category {
+      display: inline-block;
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #fff; font-size: 0.63rem; font-weight: 700;
+      letter-spacing: 1.2px; text-transform: uppercase;
+      padding: 3px 14px; border-radius: 999px; margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(14,165,233,0.30);
+      transition: opacity 0.5s ease;
+    }
+    .quote-category.fading { opacity:0; }
+    .quote-text {
+      font-size: 1rem; font-weight: 600; color: #0f172a;
+      line-height: 1.7; font-style: italic; margin-bottom: 18px;
+      min-height: 80px;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .quote-text.fading { opacity:0; transform:translateY(8px); }
+    .quote-dots {
+      display: flex; gap: 7px; justify-content: center; margin-bottom: 2px;
+    }
+    .quote-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(14,165,233,0.25);
+      transition: all 0.4s ease; cursor: pointer;
+    }
+    .quote-dot.active {
+      background: #0ea5e9; width: 22px;
+      border-radius: 4px; box-shadow: 0 0 8px rgba(14,165,233,0.40);
+    }
+    .quote-progress {
+      position: absolute; bottom: 0; left: 0;
+      height: 5px; border-radius: 0 0 24px 24px;
+      background: linear-gradient(90deg, #0ea5e9, #8b5cf6, #ea580c);
+      animation: qProgress 5s linear infinite;
+    }
+    @keyframes qProgress { from { width:0%; } to { width:100%; } }
+
+    .q-tagline {
+      text-align: center; color: #64748b;
+      font-size: 0.80rem; font-weight: 500;
+    }
+    .q-tagline strong { color: #0ea5e9; font-weight: 700; }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .login-page-wrap { padding: 88px 32px 48px; }
+      .login-page { grid-template-columns: 1fr minmax(0,400px) 1fr; gap: 24px; }
+    }
+    @media (max-width: 768px) {
+      .login-page-wrap { padding: 88px 20px 48px; align-items: flex-start; }
+      .login-page { grid-template-columns: 1fr; gap: 20px; }
+      .login-stats-col { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .q-stat { flex: 1 1 140px; }
+      .login-quotes { max-width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .login-form-inner { padding: 28px 20px; }
+      .quote-card { padding: 28px 20px; }
+      .quote-text { font-size: 0.92rem; }
+    }
+  </style>
+</head>
+<body class="gt-body">
+
+<div class="gt-bg-mesh"></div>
+
+<nav class="navbar gt-nav" id="mainNav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="/">Home</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="login-page-wrap">
+<div class="login-page">
+
+  <!-- Decorative blobs -->
+  <div class="q-blob q-blob-1"></div>
+  <div class="q-blob q-blob-2"></div>
+  <div class="q-blob q-blob-3"></div>
+  <div class="q-blob q-blob-4"></div>
+
+  <!-- ══ LEFT: Stats stacked ═══════════════════════════════════════ -->
+  <div class="login-stats-col">
+
+    <div class="login-brand">🗳️ CampusVote</div>
+
+    <div class="q-stat">
+      <div class="q-stat-icon">🗳️</div>
+      <div class="q-stat-body">
+        <div class="q-stat-num">8</div>
+        <div class="q-stat-lbl">Active Elections</div>
+      </div>
+    </div>
+    <div class="q-stat">
+      <div class="q-stat-icon">✅</div>
+      <div class="q-stat-body">
+        <div class="q-stat-num">3.4k+</div>
+        <div class="q-stat-lbl">Votes Cast</div>
+      </div>
+    </div>
+    <div class="q-stat">
+      <div class="q-stat-icon">🎓</div>
+      <div class="q-stat-body">
+        <div class="q-stat-num">1,200+</div>
+        <div class="q-stat-lbl">Students</div>
+      </div>
+    </div>
+    <div class="q-stat">
+      <div class="q-stat-icon">🔒</div>
+      <div class="q-stat-body">
+        <div class="q-stat-num">100%</div>
+        <div class="q-stat-lbl">Transparent</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ MIDDLE: Login form ════════════════════════════════════════ -->
+  <div class="login-form-panel">
+    <div class="login-form-inner">
+
+      <div style="text-align:center; margin-bottom:28px;">
+        <div style="font-size:2rem; margin-bottom:8px;">🗳️</div>
+        <h2 style="font-size:1.45rem; font-weight:800; color:#0f172a; margin-bottom:4px;">Welcome Back</h2>
+        <p style="color:#64748b; font-size:0.85rem;">Sign in to your account</p>
+      </div>
+
+      <!-- ── Role toggle: Student / Admin / Teacher ── -->
+      <div class="tab-toggle" style="margin-bottom:28px;">
+        <button class="tab-btn active" data-tab="student"  onclick="switchRole('student')">🎓 Student</button>
+        <button class="tab-btn"        data-tab="admin"    onclick="switchRole('admin')">🛡️ Admin</button>
+        <button class="tab-btn"        data-tab="teacher"  onclick="switchRole('teacher')">📚 Teacher</button>
+      </div>
+
+      <!-- ══ UNIFIED LOGIN FORM — all three roles share this ══ -->
+      <div id="loginFormWrap">
+        <form method="POST" action="{{ url_for('login') }}" id="mainLoginForm">
+          <!-- Hidden fields that switchRole() updates -->
+          <input type="hidden" name="login_type"   id="loginType"   value="student">
+          <input type="hidden" name="form_target"  id="formTarget"  value="student">
+
+          <!-- ID field — label + placeholder swap per role -->
+          <div class="form-group">
+            <label id="idLabel">Roll Number</label>
+            <input type="text" name="identifier" id="identifierInput"
+                   placeholder="Enter your roll number" required autocomplete="username">
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" id="loginPasswordInput"
+                   placeholder="Enter your password" required autocomplete="current-password">
+          </div>
+
+          <div class="form-extras">
+            <label><input type="checkbox" id="rememberMe"> Remember me</label>
+            <a href="#" id="forgotPasswordLink" onclick="showForgotPanel(); return false;">Forgot password?</a>
+          </div>
+
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                    id="loginSubmitBtn">Login</button>
+            <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                    id="registerBtn" onclick="handleRegister()">Register</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ══ FORGOT PASSWORD PANEL ══ -->
+      <div id="forgotPanel" style="display:none;">
+
+        <!-- Step 1: Enter email -->
+        <div id="fpStep1">
+          <p style="font-size:0.82rem; color:#64748b; margin-bottom:20px;">
+            Enter your registered email address and we'll send you a 6-digit OTP.
+          </p>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="fpEmail" placeholder="your@college.edu" autocomplete="email">
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                    onclick="fpSendOtp()">Send OTP</button>
+            <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                    onclick="hideForgotPanel()">Cancel</button>
+          </div>
+          <p id="fpStep1Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+        </div>
+
+        <!-- Step 2: Enter OTP -->
+        <div id="fpStep2" style="display:none;">
+          <p style="font-size:0.82rem; color:#64748b; margin-bottom:20px;">
+            Enter the 6-digit OTP sent to <strong id="fpEmailDisplay"></strong>.
+          </p>
+          <div class="form-group">
+            <label>One-Time Password</label>
+            <input type="text" id="fpOtp" placeholder="e.g. 482910" maxlength="6"
+                   style="letter-spacing:0.2em; font-size:1.1rem; text-align:center;"
+                   autocomplete="one-time-code">
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                    onclick="fpVerifyOtp()">Verify OTP</button>
+            <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                    onclick="fpBackToStep1()">Resend</button>
+          </div>
+          <p id="fpStep2Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+        </div>
+
+        <!-- Step 3: New password -->
+        <div id="fpStep3" style="display:none;">
+          <p style="font-size:0.82rem; color:#64748b; margin-bottom:20px;">
+            OTP verified ✓ — set your new password.
+          </p>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="fpNewPass" placeholder="At least 6 characters" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="fpConfirmPass" placeholder="Repeat new password" autocomplete="new-password">
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                    onclick="fpResetPassword()">Update Password</button>
+            <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                    onclick="hideForgotPanel()">Cancel</button>
+          </div>
+          <p id="fpStep3Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+        </div>
+
+      </div><!-- end forgotPanel -->
+
+      <!-- ── Student register form (shown inline when Register clicked on Student tab) ── -->
+      <div id="registerFormFields" style="display:none;">
+
+        <!-- Step 1: Email + OTP -->
+        <div id="sRegStep1">
+          <p style="font-size:0.82rem; color:#64748b; margin-bottom:16px;">
+            Enter your college email to receive a verification OTP.
+          </p>
+          <div class="form-group">
+            <label>Email <span style="color:#ef4444;">*</span></label>
+            <input type="email" id="sRegEmail" placeholder="yourname@gnits.ac.in" autocomplete="email"
+                   oninput="sRegValidateEmail(this)">
+            <p id="sRegEmailHint" style="font-size:0.75rem; margin-top:5px; min-height:16px; color:#ef4444;"></p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                    onclick="sRegSendOtp()">Send OTP</button>
+            <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                    onclick="showStudentRegister(false)">Back to Login</button>
+          </div>
+          <p id="sRegStep1Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+        </div>
+
+        <!-- Step 2: Verify OTP -->
+        <div id="sRegStep2" style="display:none;">
+          <p style="font-size:0.82rem; color:#64748b; margin-bottom:16px;">
+            Enter the 6-digit OTP sent to <strong id="sRegEmailDisplay"></strong>.
+          </p>
+          <div class="form-group">
+            <label>One-Time Password</label>
+            <input type="text" id="sRegOtp" placeholder="e.g. 482910" maxlength="6"
+                   style="letter-spacing:0.2em; font-size:1.1rem; text-align:center;"
+                   autocomplete="one-time-code">
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                    onclick="sRegVerifyOtp()">Verify OTP</button>
+            <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                    onclick="sRegBackToStep1()">Resend</button>
+          </div>
+          <p id="sRegStep2Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+        </div>
+
+        <!-- Step 3: Full registration form -->
+        <div id="sRegStep3" style="display:none;">
+          <p style="font-size:0.82rem; color:#22c55e; margin-bottom:16px;">
+            ✓ Email verified — complete your registration.
+          </p>
+          <form method="POST" action="{{ url_for('register') }}">
+            <!-- Hidden verified email — pre-filled and readonly -->
+            <div class="form-group">
+              <label>Email <span style="color:#22c55e; font-size:0.8rem;">✓ Verified</span></label>
+              <input type="email" name="email" id="sRegEmailFinal" readonly
+                     style="background:#f0fdf4; border-color:#86efac; color:#166534;">
+            </div>
+            <div class="form-group">
+              <label>Roll Number</label>
+              <input type="text" name="roll_number" placeholder="Enter your roll number" required>
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" name="username" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+              <label>Department</label>
+              <input type="text" name="department" placeholder="e.g. Computer Science">
+            </div>
+            <div class="form-group">
+              <label>Assigned Class</label>
+              <input type="text" name="assigned_class" placeholder="e.g. CSE-A, CSE-B" required>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" name="password" placeholder="Create a password" required minlength="6">
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="submit" class="btn btn-primary gt-btn-primary" style="flex:1;">Register</button>
+              <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                      onclick="showStudentRegister(false)">Back to Login</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- ── Teacher register form (shown inline when Register clicked on Teacher tab) ── -->
+      <div id="teacherRegisterFormFields" style="display:none;">
+
+        <!-- Step 1: Email + OTP -->
+        <div id="tRegStep1">
+          <p style="font-size:0.82rem; color:#64748b; margin-bottom:16px;">
+            Enter your college email to receive a verification OTP.
+          </p>
+          <div class="form-group">
+            <label>Email <span style="color:#ef4444;">*</span></label>
+            <input type="email" id="tRegEmail" placeholder="your@college.edu" autocomplete="email">
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                    onclick="tRegSendOtp()">Send OTP</button>
+            <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                    onclick="showTeacherRegister(false)">Back to Login</button>
+          </div>
+          <p id="tRegStep1Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+        </div>
+
+        <!-- Step 2: Verify OTP -->
+        <div id="tRegStep2" style="display:none;">
+          <p style="font-size:0.82rem; color:#64748b; margin-bottom:16px;">
+            Enter the 6-digit OTP sent to <strong id="tRegEmailDisplay"></strong>.
+          </p>
+          <div class="form-group">
+            <label>One-Time Password</label>
+            <input type="text" id="tRegOtp" placeholder="e.g. 482910" maxlength="6"
+                   style="letter-spacing:0.2em; font-size:1.1rem; text-align:center;"
+                   autocomplete="one-time-code">
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                    onclick="tRegVerifyOtp()">Verify OTP</button>
+            <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                    onclick="tRegBackToStep1()">Resend</button>
+          </div>
+          <p id="tRegStep2Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+        </div>
+
+        <!-- Step 3: Full registration form -->
+        <div id="tRegStep3" style="display:none;">
+          <p style="font-size:0.82rem; color:#22c55e; margin-bottom:16px;">
+            ✓ Email verified — complete your registration.
+          </p>
+          <form method="POST" action="{{ url_for('teacher_register') }}">
+            <!-- Hidden verified email — pre-filled and readonly -->
+            <div class="form-group">
+              <label>Email <span style="color:#22c55e; font-size:0.8rem;">✓ Verified</span></label>
+              <input type="email" name="email" id="tRegEmailFinal" readonly
+                     style="background:#f0fdf4; border-color:#86efac; color:#166534;">
+            </div>
+            <div class="form-group">
+              <label>Teacher ID</label>
+              <input type="text" name="teacher_id" placeholder="e.g. CSE-A-01" required
+                     style="letter-spacing:0.04em; font-family:'Courier New',monospace;">
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" name="name" placeholder="e.g. Dr. Priya Sharma" required>
+            </div>
+            <div class="form-group">
+              <label>Department</label>
+              <input type="text" name="department" placeholder="e.g. Computer Science">
+            </div>
+            <div class="form-group">
+              <label>Assigned Class</label>
+              <input type="text" name="assigned_class" placeholder="e.g. CSE-A, MECH-B" required>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" name="password" placeholder="Create a password" required minlength="6">
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="submit" class="btn btn-primary gt-btn-primary" style="flex:1;">Register</button>
+              <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                      onclick="showTeacherRegister(false)">Back to Login</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+  </div><!-- end login-form-panel -->
+
+  <!-- ══ RIGHT: Quotes card ════════════════════════════════════════ -->
+  <div class="login-quotes">
+    <div class="quote-card">
+      <span class="quote-icon" id="quoteIcon">🗳️</span>
+      <div class="quote-category" id="quoteCat">General</div>
+      <div class="quote-text" id="quoteText">"Your vote is your voice — use it wisely."</div>
+      <div class="quote-dots" id="quoteDots"></div>
+      <div class="quote-progress" id="quoteProgress"></div>
+    </div>
+    <p class="q-tagline">Trusted by <strong>1,200+</strong> students across campus</p>
+  </div>
+
+</div><!-- end login-page -->
+</div><!-- end login-page-wrap -->
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+/* ── Quote rotator ─────────────────────────────────────────────── */
+(function () {
+  const quotes = [
+    { icon: "🗳️", cat: "General",       text: "Your vote is your voice — use it wisely." },
+    { icon: "🏛️", cat: "Democracy",     text: "Democracy is not a spectator sport. Participate." },
+    { icon: "✊",  cat: "Empowerment",   text: "Every vote shapes the future of your campus." },
+    { icon: "🌟", cat: "Leadership",    text: "Choose leaders who represent your voice, not just their own." },
+    { icon: "📢", cat: "Student Power", text: "Small choices create big change — start with your vote." },
+    { icon: "🎓", cat: "Campus Life",   text: "A better campus begins with your choice today." },
+    { icon: "⚖️", cat: "Fairness",      text: "Voting is not just a right, it's a responsibility." },
+    { icon: "🤝", cat: "Community",     text: "Strong councils are built by engaged students like you." },
+    { icon: "💡", cat: "Vision",        text: "Vote for ideas and integrity, not just popularity." },
+    { icon: "🏆", cat: "Excellence",    text: "Great leaders listen — choose the ones who will." },
+    { icon: "🔒", cat: "Trust",         text: "Your vote is secure, private, and powerful." },
+    { icon: "🌱", cat: "Change",        text: "Change begins with a single vote. Make yours count." },
+  ];
+
+  let current = 0;
+  const iconEl     = document.getElementById('quoteIcon');
+  const catEl      = document.getElementById('quoteCat');
+  const textEl     = document.getElementById('quoteText');
+  const dotsEl     = document.getElementById('quoteDots');
+  const progressEl = document.getElementById('quoteProgress');
+
+  quotes.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'quote-dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  function updateDots(idx) {
+    dotsEl.querySelectorAll('.quote-dot').forEach((d, i) =>
+      d.classList.toggle('active', i === idx));
+  }
+
+  function goTo(idx) {
+    iconEl.classList.add('fading');
+    catEl.classList.add('fading');
+    textEl.classList.add('fading');
+    progressEl.style.animation = 'none';
+    progressEl.offsetHeight;
+    setTimeout(() => {
+      current = idx;
+      iconEl.textContent = quotes[idx].icon;
+      catEl.textContent  = quotes[idx].cat;
+      textEl.textContent = '"' + quotes[idx].text + '"';
+      updateDots(idx);
+      iconEl.classList.remove('fading');
+      catEl.classList.remove('fading');
+      textEl.classList.remove('fading');
+      progressEl.style.animation = 'qProgress 5s linear infinite';
+    }, 480);
+  }
+
+  setInterval(() => goTo((current + 1) % quotes.length), 5000);
+})();
+
+/* ── Role config ───────────────────────────────────────────────── */
+const ROLE_CONFIG = {
+  student: {
+    label:        'Roll Number',
+    placeholder:  'Enter your roll number',
+    action:       '{{ url_for("login") }}',
+    loginType:    'student',
+    showRegister: true,
+  },
+  admin: {
+    label:        'Admin ID',
+    placeholder:  'Enter your admin ID',
+    action:       '{{ url_for("login") }}',
+    loginType:    'admin',
+    showRegister: false,
+  },
+  teacher: {
+    label:        'Teacher ID',
+    placeholder:  'e.g. CSE-A-01',
+    action:       '{{ url_for("login") }}',
+    loginType:    'teacher',
+    showRegister: true,
+  },
+};
+
+let currentRole = 'student';
+
+// Auto-select tab when redirected back (e.g. after failed teacher login)
+(function () {
+  const tab = '{{ active_tab | default("student") }}';
+  if (tab && tab !== 'student') switchRole(tab);
+})();
+
+function switchRole(role) {
+  currentRole = role;
+
+  // Collapse any open register forms back to login
+  showStudentRegister(false);
+  showTeacherRegister(false);
+  document.getElementById('forgotPanel').style.display = 'none';
+
+  // Update toggle active state
+  document.querySelectorAll('.tab-btn').forEach(btn =>
+    btn.classList.toggle('active', btn.dataset.tab === role));
+
+  const cfg         = ROLE_CONFIG[role];
+  const form        = document.getElementById('mainLoginForm');
+  const idLabel     = document.getElementById('idLabel');
+  const idInput     = document.getElementById('identifierInput');
+  const loginType   = document.getElementById('loginType');
+  const registerBtn = document.getElementById('registerBtn');
+
+  // Swap label, placeholder, form action, hidden login_type
+  idLabel.textContent  = cfg.label;
+  idInput.placeholder  = cfg.placeholder;
+  form.action          = cfg.action;
+  loginType.value      = cfg.loginType;
+
+  // Register button visibility — always same onclick now
+  registerBtn.style.display = cfg.showRegister ? 'inline-flex' : 'none';
+  registerBtn.onclick = () => handleRegister();
+}
+
+/* Called on form submit — maps `identifier` → correct field name */
+document.getElementById('mainLoginForm').addEventListener('submit', function () {
+  const input = document.getElementById('identifierInput');
+  input.name  = currentRole === 'teacher' ? 'teacher_id' : 'roll_number';
+});
+
+/* Register button handler — delegates to the right inline form */
+function handleRegister() {
+  if (currentRole === 'student') showStudentRegister(true);
+  if (currentRole === 'teacher') showTeacherRegister(true);
+}
+
+/* Toggle student register form */
+function showStudentRegister(show) {
+  document.getElementById('loginFormWrap').style.display       = show ? 'none'  : 'block';
+  document.getElementById('registerFormFields').style.display  = show ? 'block' : 'none';
+  if (show) {
+    document.getElementById('forgotPanel').style.display = 'none';
+    // Reset to step 1 each time it's opened
+    sRegResetSteps();
+  }
+}
+
+/* Toggle teacher register form */
+function showTeacherRegister(show) {
+  document.getElementById('loginFormWrap').style.display              = show ? 'none'  : 'block';
+  document.getElementById('teacherRegisterFormFields').style.display  = show ? 'block' : 'none';
+  if (show) tRegResetSteps();
+}
+
+/* ── Forgot password flow ──────────────────────────────────────── */
+function showForgotPanel() {
+  // Collapse any open register forms
+  showStudentRegister(false);
+  showTeacherRegister(false);
+  document.getElementById('loginFormWrap').style.display = 'none';
+  document.getElementById('forgotPanel').style.display   = 'block';
+  // Reset to step 1
+  fpBackToStep1();
+  document.getElementById('fpStep1').style.display = 'block';
+}
+
+function hideForgotPanel() {
+  document.getElementById('forgotPanel').style.display   = 'none';
+  document.getElementById('loginFormWrap').style.display = 'block';
+  fpClearMsgs();
+}
+
+function fpBackToStep1() {
+  document.getElementById('fpStep1').style.display = 'block';
+  document.getElementById('fpStep2').style.display = 'none';
+  document.getElementById('fpStep3').style.display = 'none';
+  fpClearMsgs();
+}
+
+function fpClearMsgs() {
+  ['fpStep1Msg','fpStep2Msg','fpStep3Msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = ''; el.style.color = ''; }
+  });
+}
+
+function fpMsg(stepMsgId, text, isError) {
+  const el = document.getElementById(stepMsgId);
+  el.textContent  = text;
+  el.style.color  = isError ? '#ef4444' : '#22c55e';
+}
+
+function fpSendOtp() {
+  const email = document.getElementById('fpEmail').value.trim();
+  if (!email || !email.includes('@')) {
+    fpMsg('fpStep1Msg', 'Please enter a valid email address.', true);
+    return;
+  }
+  fpMsg('fpStep1Msg', 'Sending OTP…', false);
+
+  const fd = new FormData();
+  fd.append('email', email);
+
+  fetch('{{ url_for("forgot_password") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('fpEmailDisplay').textContent = email;
+        document.getElementById('fpStep1').style.display = 'none';
+        document.getElementById('fpStep2').style.display = 'block';
+        fpMsg('fpStep2Msg', data.message, false);
+      } else {
+        fpMsg('fpStep1Msg', data.message, true);
+      }
+    })
+    .catch(() => fpMsg('fpStep1Msg', 'Network error. Please try again.', true));
+}
+
+function fpVerifyOtp() {
+  const email = document.getElementById('fpEmail').value.trim();
+  const otp   = document.getElementById('fpOtp').value.trim();
+  if (!otp || otp.length !== 6) {
+    fpMsg('fpStep2Msg', 'Please enter the 6-digit OTP.', true);
+    return;
+  }
+  fpMsg('fpStep2Msg', 'Verifying…', false);
+
+  const fd = new FormData();
+  fd.append('email', email);
+  fd.append('otp',   otp);
+
+  fetch('{{ url_for("verify_otp") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('fpStep2').style.display = 'none';
+        document.getElementById('fpStep3').style.display = 'block';
+      } else {
+        fpMsg('fpStep2Msg', data.message, true);
+      }
+    })
+    .catch(() => fpMsg('fpStep2Msg', 'Network error. Please try again.', true));
+}
+
+function fpResetPassword() {
+  const newPass = document.getElementById('fpNewPass').value;
+  const confirm = document.getElementById('fpConfirmPass').value;
+  if (!newPass || newPass.length < 6) {
+    fpMsg('fpStep3Msg', 'Password must be at least 6 characters.', true);
+    return;
+  }
+  if (newPass !== confirm) {
+    fpMsg('fpStep3Msg', 'Passwords do not match.', true);
+    return;
+  }
+  fpMsg('fpStep3Msg', 'Updating…', false);
+
+  const fd = new FormData();
+  fd.append('new_password',     newPass);
+  fd.append('confirm_password', confirm);
+
+  fetch('{{ url_for("reset_password") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        fpMsg('fpStep3Msg', data.message + ' Redirecting to login…', false);
+        setTimeout(() => {
+          hideForgotPanel();
+          // Reset all forgot-password fields
+          ['fpEmail','fpOtp','fpNewPass','fpConfirmPass'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+          });
+        }, 1800);
+      } else {
+        fpMsg('fpStep3Msg', data.message, true);
+      }
+    })
+    .catch(() => fpMsg('fpStep3Msg', 'Network error. Please try again.', true));
+}
+
+/* ── Registration OTP helpers ──────────────────────────────────── */
+
+function regMsg(elId, text, isError) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = isError ? '#ef4444' : '#22c55e';
+}
+
+/* ── Student registration OTP flow ─────────────────────────────── */
+
+function sRegResetSteps() {
+  document.getElementById('sRegStep1').style.display = 'block';
+  document.getElementById('sRegStep2').style.display = 'none';
+  document.getElementById('sRegStep3').style.display = 'none';
+  ['sRegStep1Msg','sRegStep2Msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = ''; el.style.color = ''; }
+  });
+  const emailEl = document.getElementById('sRegEmail');
+  if (emailEl) emailEl.value = '';
+  const otpEl = document.getElementById('sRegOtp');
+  if (otpEl) otpEl.value = '';
+}
+
+function sRegBackToStep1() {
+  document.getElementById('sRegStep2').style.display = 'none';
+  document.getElementById('sRegStep1').style.display = 'block';
+  regMsg('sRegStep1Msg', '', false);
+  const otpEl = document.getElementById('sRegOtp');
+  if (otpEl) otpEl.value = '';
+}
+
+function sRegValidateEmail(input) {
+  const hint = document.getElementById('sRegEmailHint');
+  if (!hint) return;
+  const val = input.value.trim();
+  if (!val) { hint.textContent = ''; return; }
+  const ok = /^[a-zA-Z0-9._%+\-]+@gnits\.ac\.in$/i.test(val);
+  hint.textContent = ok ? '' : '⚠️ Must be a @gnits.ac.in address';
+  hint.style.color = '#ef4444';
+}
+
+function sRegSendOtp() {
+  const email = document.getElementById('sRegEmail').value.trim();
+  const gnitsPattern = /^[a-zA-Z0-9._%+\-]+@gnits\.ac\.in$/i;
+  if (!email) {
+    regMsg('sRegStep1Msg', 'Please enter your college email address.', true);
+    return;
+  }
+  if (!gnitsPattern.test(email)) {
+    regMsg('sRegStep1Msg', '⚠️ Only @gnits.ac.in email addresses are allowed (e.g. yourname@gnits.ac.in).', true);
+    document.getElementById('sRegEmail').focus();
+    return;
+  }
+  regMsg('sRegStep1Msg', 'Sending OTP…', false);
+
+  const fd = new FormData();
+  fd.append('email', email);
+  fd.append('reg_type', 'student');
+
+  fetch('{{ url_for("send_registration_otp") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('sRegEmailDisplay').textContent = email;
+        document.getElementById('sRegStep1').style.display = 'none';
+        document.getElementById('sRegStep2').style.display = 'block';
+        regMsg('sRegStep2Msg', data.message, false);
+      } else {
+        regMsg('sRegStep1Msg', data.message, true);
+      }
+    })
+    .catch(() => regMsg('sRegStep1Msg', 'Network error. Please try again.', true));
+}
+
+function sRegVerifyOtp() {
+  const email = document.getElementById('sRegEmail').value.trim();
+  const otp   = document.getElementById('sRegOtp').value.trim();
+  if (!otp || otp.length !== 6) {
+    regMsg('sRegStep2Msg', 'Please enter the 6-digit OTP.', true);
+    return;
+  }
+  regMsg('sRegStep2Msg', 'Verifying…', false);
+
+  const fd = new FormData();
+  fd.append('email', email);
+  fd.append('otp', otp);
+  fd.append('reg_type', 'student');
+
+  fetch('{{ url_for("verify_registration_otp") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('sRegStep2').style.display = 'none';
+        document.getElementById('sRegStep3').style.display = 'block';
+        // Pre-fill the verified email in the final form
+        const emailFinal = document.getElementById('sRegEmailFinal');
+        if (emailFinal) emailFinal.value = email;
+      } else {
+        regMsg('sRegStep2Msg', data.message, true);
+      }
+    })
+    .catch(() => regMsg('sRegStep2Msg', 'Network error. Please try again.', true));
+}
+
+/* ── Teacher registration OTP flow ─────────────────────────────── */
+
+function tRegResetSteps() {
+  document.getElementById('tRegStep1').style.display = 'block';
+  document.getElementById('tRegStep2').style.display = 'none';
+  document.getElementById('tRegStep3').style.display = 'none';
+  ['tRegStep1Msg','tRegStep2Msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = ''; el.style.color = ''; }
+  });
+  const emailEl = document.getElementById('tRegEmail');
+  if (emailEl) emailEl.value = '';
+  const otpEl = document.getElementById('tRegOtp');
+  if (otpEl) otpEl.value = '';
+}
+
+function tRegBackToStep1() {
+  document.getElementById('tRegStep2').style.display = 'none';
+  document.getElementById('tRegStep1').style.display = 'block';
+  regMsg('tRegStep1Msg', '', false);
+  const otpEl = document.getElementById('tRegOtp');
+  if (otpEl) otpEl.value = '';
+}
+
+function tRegSendOtp() {
+  const email = document.getElementById('tRegEmail').value.trim();
+  if (!email || !email.includes('@')) {
+    regMsg('tRegStep1Msg', 'Please enter a valid email address.', true);
+    return;
+  }
+  regMsg('tRegStep1Msg', 'Sending OTP…', false);
+
+  const fd = new FormData();
+  fd.append('email', email);
+  fd.append('reg_type', 'teacher');
+
+  fetch('{{ url_for("send_registration_otp") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('tRegEmailDisplay').textContent = email;
+        document.getElementById('tRegStep1').style.display = 'none';
+        document.getElementById('tRegStep2').style.display = 'block';
+        regMsg('tRegStep2Msg', data.message, false);
+      } else {
+        regMsg('tRegStep1Msg', data.message, true);
+      }
+    })
+    .catch(() => regMsg('tRegStep1Msg', 'Network error. Please try again.', true));
+}
+
+function tRegVerifyOtp() {
+  const email = document.getElementById('tRegEmail').value.trim();
+  const otp   = document.getElementById('tRegOtp').value.trim();
+  if (!otp || otp.length !== 6) {
+    regMsg('tRegStep2Msg', 'Please enter the 6-digit OTP.', true);
+    return;
+  }
+  regMsg('tRegStep2Msg', 'Verifying…', false);
+
+  const fd = new FormData();
+  fd.append('email', email);
+  fd.append('otp', otp);
+  fd.append('reg_type', 'teacher');
+
+  fetch('{{ url_for("verify_registration_otp") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('tRegStep2').style.display = 'none';
+        document.getElementById('tRegStep3').style.display = 'block';
+        // Pre-fill the verified email in the final form
+        const emailFinal = document.getElementById('tRegEmailFinal');
+        if (emailFinal) emailFinal.value = email;
+      } else {
+        regMsg('tRegStep2Msg', data.message, true);
+      }
+    })
+    .catch(() => regMsg('tRegStep2Msg', 'Network error. Please try again.', true));
+}
+</script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

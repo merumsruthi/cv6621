@@ -1,0 +1,263 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student Dashboard – View elections, cast your vote, and track participation.">
+  <title>Student Dashboard – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="sd-body">
+
+<!-- Subtle mesh background -->
+<div class="sd-bg"></div>
+
+<!-- ═══ NAVBAR ═══════════════════════════════════════════════════ -->
+<nav class="sd-nav" id="sdNav">
+  <a href="/" class="lp-nav-logo">
+    <span class="lp-logo-icon">🗳️</span>
+    <span class="lp-logo-text">CampusVote</span>
+  </a>
+  <div class="sd-nav-right">
+    <a href="{{ url_for('student_apply_nomination') }}" class="lp-btn lp-btn-primary lp-btn-sm sd-nav-btn-glow">+ Apply Nomination</a>
+    <a href="{{ url_for('student_nominations') }}" class="lp-btn lp-btn-outline lp-btn-sm">My Nominations</a>
+
+    <!-- ── Deadline Timer ── -->
+    <div id="deadlineTimerWidget" class="dt-normal" title="Next election deadline">
+      <span class="dt-icon">⏰</span>
+      <div class="dt-body">
+        <span class="dt-label-text" id="dtLabel">Loading…</span>
+        <span class="dt-count" id="dtCount">--:--:--</span>
+      </div>
+      <div class="dt-dots" id="dtDots"></div>
+    </div>
+
+    <div class="sd-user-chip">
+      <span class="sd-user-avatar">{{ session.username[0]|upper }}</span>
+      <span class="sd-user-name">{{ session.username }}</span>
+      <span class="sd-user-class">{{ session.assigned_class }}</span>
+    </div>
+    <a href="{{ url_for('logout') }}" class="lp-btn lp-btn-ghost lp-btn-sm" id="logoutBtn">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ═══ MAIN ══════════════════════════════════════════════════════ -->
+<main class="sd-main">
+
+  <!-- ── Welcome Banner ── -->
+  <div class="sd-welcome anim-slide-down">
+    <div class="sd-welcome-text">
+      <h1>Welcome back, <span class="sd-name-highlight">{{ session.username }}</span> 👋</h1>
+      <p>{{ session.department or 'Student' }} &nbsp;·&nbsp; {{ session.assigned_class }}</p>
+    </div>
+    <div class="sd-welcome-badge">
+      <span>🎓 Student</span>
+    </div>
+  </div>
+
+  <!-- ── Stats ── -->
+  <div class="sd-stats stagger">
+    <div class="sd-stat-card glass-card">
+      <div class="sd-stat-icon sd-icon-blue">🗳️</div>
+      <div class="sd-stat-body">
+        <div class="sd-stat-num count-up" data-target="{{ total_elections }}">0</div>
+        <div class="sd-stat-lbl">Total Elections</div>
+      </div>
+    </div>
+    <div class="sd-stat-card glass-card">
+      <div class="sd-stat-icon sd-icon-green">✅</div>
+      <div class="sd-stat-body">
+        <div class="sd-stat-num count-up" data-target="{{ votes_cast }}">0</div>
+        <div class="sd-stat-lbl">Votes Cast</div>
+      </div>
+    </div>
+    <div class="sd-stat-card glass-card">
+      <div class="sd-stat-icon sd-icon-amber">⚡</div>
+      <div class="sd-stat-body">
+        <div class="sd-stat-num count-up" data-target="{{ active_elections }}">0</div>
+        <div class="sd-stat-lbl">Active Elections</div>
+      </div>
+    </div>
+    {% if total_elections > 0 %}
+    <div class="sd-stat-card glass-card sd-stat-progress-card">
+      <div class="sd-stat-icon sd-icon-purple">📊</div>
+      <div class="sd-stat-body" style="flex:1">
+        <div class="sd-stat-lbl" style="margin-bottom:8px;">Your Participation</div>
+        <div class="sd-progress-track">
+          <div class="sd-progress-fill" data-width="{{ (votes_cast / total_elections * 100)|int }}%"></div>
+        </div>
+        <div class="sd-progress-pct">{{ (votes_cast / total_elections * 100)|int }}%</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Elections ── -->
+  <div class="sd-section-header reveal">
+    <h2 class="sd-section-title">🏛️ Central Elections</h2>
+    <span class="sd-section-count">{{ elections | selectattr('election_category', 'equalto', 'central') | list | length }} total</span>
+  </div>
+
+  <div class="sd-election-grid stagger">
+    {% set central_elections = elections | selectattr('election_category', 'equalto', 'central') | list %}
+    {% for e in central_elections %}
+    <div class="sd-election-card glass-card">
+
+      <!-- Card header -->
+      <div class="sd-card-header">
+        <div class="sd-card-title-row">
+          <h3 class="sd-card-title">{{ e.title }}</h3>
+          <span class="badge {{ 'badge-active' if e.status == 'active' else 'badge-closed' }}">
+            {{ '🟢' if e.status == 'active' else '🔴' }} {{ e.status|capitalize }}
+          </span>
+        </div>
+        <div class="sd-card-dates">📅 {{ e.start_date }} — {{ e.end_date }}</div>
+      </div>
+
+      <!-- Card body -->
+      <div class="sd-card-body">
+        {% if e.voted %}
+        <span class="sd-pill sd-pill-voted">✓ Voted</span>
+        {% else %}
+        <span class="sd-pill sd-pill-pending">Not Voted</span>
+        {% endif %}
+
+        {% if e.can_nominate %}
+          {% if e.nomination_status %}
+          <span class="badge badge-{{ e.nomination_status.lower() }}">Nomination {{ e.nomination_status.capitalize() }}</span>
+          {% else %}
+          <a href="{{ url_for('student_nominate', elec_id=e.id) }}" class="lp-btn lp-btn-outline lp-btn-sm">Self Nominate</a>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <!-- Card footer actions -->
+      <div class="sd-card-actions">
+        {% if e.status == 'active' %}
+          {% if e.can_vote and not e.voted %}
+          <a href="{{ url_for('vote_page', election_id=e.id) }}" class="lp-btn lp-btn-primary lp-btn-sm sd-vote-btn" id="voteBtn-{{ e.id }}">
+            🗳️ Vote Now
+          </a>
+          {% elif not e.can_vote and e.elec_start %}
+          <div class="sd-countdown-wrap">
+            <span class="sd-countdown-label">Voting opens in</span>
+            <span class="countdown-timer" data-target="{{ e.elec_start }}">Loading...</span>
+          </div>
+          {% endif %}
+        {% endif %}
+
+        {% if e.results_out %}
+        <a href="{{ url_for('results', election_id=e.id) }}" class="lp-btn lp-btn-outline lp-btn-sm" id="resultsBtn-{{ e.id }}">
+          📊 Results
+        </a>
+        {% elif e.status == 'closed' %}
+        <span class="sd-pill sd-pill-awaiting">⏳ Awaiting Results</span>
+        {% endif %}
+      </div>
+
+    </div>
+    {% else %}
+    <div class="sd-empty-state glass-card reveal">
+      <div class="sd-empty-icon">🏛️</div>
+      <h3>No central elections yet</h3>
+      <p>Central elections will appear here once created by admin.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── CR Elections ── -->
+  <div class="sd-section-header reveal" style="margin-top: 40px;">
+    <h2 class="sd-section-title">🎓 CR Elections <span style="font-size:0.75rem; font-weight:500; color:var(--text-muted); margin-left:8px;">{{ session.assigned_class }}</span></h2>
+    <span class="sd-section-count">{{ elections | selectattr('election_category', 'equalto', 'class') | list | length }} total</span>
+  </div>
+
+  <div class="sd-election-grid stagger">
+    {% set cr_elections = elections | selectattr('election_category', 'equalto', 'class') | list %}
+    {% for e in cr_elections %}
+    <div class="sd-election-card glass-card" style="border-left: 3px solid rgba(167,139,250,0.5);">
+
+      <!-- Card header -->
+      <div class="sd-card-header">
+        <div class="sd-card-title-row">
+          <h3 class="sd-card-title">{{ e.title }}</h3>
+          <span class="badge {{ 'badge-active' if e.status == 'active' else 'badge-closed' }}">
+            {{ '🟢' if e.status == 'active' else '🔴' }} {{ e.status|capitalize }}
+          </span>
+        </div>
+        <div class="sd-card-dates">📅 {{ e.start_date }} — {{ e.end_date }}</div>
+      </div>
+
+      <!-- Card body -->
+      <div class="sd-card-body">
+        {% if e.voted %}
+        <span class="sd-pill sd-pill-voted">✓ Voted</span>
+        {% else %}
+        <span class="sd-pill sd-pill-pending">Not Voted</span>
+        {% endif %}
+
+        {% if e.can_nominate %}
+          {% if e.nomination_status %}
+          <span class="badge badge-{{ e.nomination_status.lower() }}">Nomination {{ e.nomination_status.capitalize() }}</span>
+          {% else %}
+          <a href="{{ url_for('student_apply_nomination') }}" class="lp-btn lp-btn-outline lp-btn-sm">Apply for CR</a>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <!-- Card footer actions -->
+      <div class="sd-card-actions">
+        {% if e.status == 'active' %}
+          {% if e.can_vote and not e.voted %}
+          <a href="{{ url_for('vote_page', election_id=e.id) }}" class="lp-btn lp-btn-primary lp-btn-sm sd-vote-btn" id="voteBtn-cr-{{ e.id }}">
+            🗳️ Vote Now
+          </a>
+          {% elif not e.can_vote and e.elec_start %}
+          <div class="sd-countdown-wrap">
+            <span class="sd-countdown-label">Voting opens in</span>
+            <span class="countdown-timer" data-target="{{ e.elec_start }}">Loading...</span>
+          </div>
+          {% endif %}
+        {% endif %}
+
+        {% if e.results_out %}
+        <a href="{{ url_for('results', election_id=e.id) }}" class="lp-btn lp-btn-outline lp-btn-sm" id="resultsBtn-cr-{{ e.id }}">
+          📊 Results
+        </a>
+        {% elif e.status == 'closed' %}
+        <span class="sd-pill sd-pill-awaiting">⏳ Awaiting Results</span>
+        {% endif %}
+      </div>
+
+    </div>
+    {% else %}
+    <div class="sd-empty-state glass-card reveal">
+      <div class="sd-empty-icon">🎓</div>
+      <h3>No CR elections yet</h3>
+      <p>Your class teacher will create CR elections for {{ session.assigned_class }}.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script id="deadlineTimerData" type="application/json">{{ deadlines_json | safe }}</script>
+<script src="{{ url_for('static', filename='js/deadline_timer.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

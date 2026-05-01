@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Nominations – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="gt-body">
+<div class="gt-bg-mesh"></div>
+<nav class="navbar gt-nav" id="mainNav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline gt-btn-outline btn-sm">Dashboard</a>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline gt-btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="dashboard gt-dashboard">
+  <div class="dashboard-header reveal">
+    <h1>My <span>Nominations</span></h1>
+    <p>Track your application status across elections.</p>
+  </div>
+
+  <div class="election-grid stagger">
+    {% for n in nominations %}
+    <div class="glass-card election-card">
+      <h3>{{ n.title }}</h3>
+      <p style="color:var(--primary); font-weight:bold; margin-bottom:8px; margin-top:-5px;">{{ n.position }}</p>
+      <div class="election-dates" style="margin-bottom: 8px;">
+        Applied: {{ n.applied_date[:10] }} | Source: <strong>{{ n.nomination_type.capitalize() }}</strong>
+      </div>
+      <div style="margin-bottom: 16px;">
+        Status: <span class="badge badge-{{ n.status.lower() }}">{{ n.status.capitalize() }}</span>
+      </div>
+      
+      {% if n.status == 'rejected' and n.rejection_reason %}
+      <div class="glass-card" style="padding:12px; margin-bottom:16px; border:1px solid var(--pastel-red); background:rgba(239,68,68,0.05);">
+        <p style="font-size:0.85rem; color:var(--danger);"><strong>Rejection Reason:</strong> {{ n.rejection_reason }}</p>
+      </div>
+      {% endif %}
+      
+      {% if n.withdrawal_status %}
+      <div class="glass-card" style="padding:12px; margin-bottom:16px; border:1px solid var(--primary); background:rgba(99,102,241,0.05);">
+        <p style="font-size:0.85rem; color:var(--text-dark);">
+          <strong>Withdrawal Request:</strong> 
+          <span class="badge badge-{{ n.withdrawal_status.lower() }}">{{ n.withdrawal_status.capitalize() }}</span>
+        </p>
+        {% if n.withdrawal_status == 'rejected' and n.withdrawal_admin_reason %}
+        <p style="font-size:0.85rem; color:var(--danger); margin-top:4px;">
+          <strong>Reason:</strong> {{ n.withdrawal_admin_reason }}
+        </p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if n.can_request_withdrawal %}
+      <button class="btn btn-sm btn-outline gt-btn-outline" onclick="openWithdrawModal({{ n.id }}, '{{ n.title }}')">Request Withdrawal</button>
+      {% endif %}
+
+      {% if n.campaign_video %}
+      <div style="margin-top:14px;">
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          Your Campaign Video
+        </p>
+        <video controls class="cv-status-player" preload="metadata"
+               src="{{ url_for('serve_campaign_video', filename=n.campaign_video) }}">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="glass-card" style="padding:40px; text-align:center; grid-column:1/-1;">
+      <p style="color:var(--text-muted);">You haven't applied for any elections yet.</p>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+
+<!-- Withdrawal Request Modal -->
+<div class="modal-overlay" id="withdrawModal">
+  <div class="glass-card modal-content">
+    <div class="modal-header">
+      <h2 id="withdrawTitle">Request Withdrawal</h2>
+      <button class="modal-close" onclick="closeModal('withdrawModal')">&times;</button>
+    </div>
+    <form id="withdrawForm" method="POST" action="">
+      <div class="form-group">
+        <label>Reason for Withdrawal (Optional)</label>
+        <textarea name="reason" rows="4" placeholder="Explain why you wish to withdraw your nomination..."></textarea>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;" onclick="closeModal('withdrawModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary gt-btn-primary" style="flex:1;">Submit Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openWithdrawModal(nomId, electionTitle) {
+    const form = document.getElementById('withdrawForm');
+    form.action = `/student/nomination/${nomId}/request-withdrawal`;
+    document.getElementById('withdrawTitle').textContent = `Withdraw from ${electionTitle}`;
+    openModal('withdrawModal');
+  }
+</script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

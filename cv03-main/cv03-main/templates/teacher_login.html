@@ -1,0 +1,151 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Login – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 60px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.95);
+      border-radius: 28px;
+      padding: 48px 44px 40px;
+      box-shadow:
+        0 4px 6px rgba(0,0,0,0.04),
+        0 16px 40px rgba(14,165,233,0.12),
+        0 32px 64px rgba(0,0,0,0.06);
+      backdrop-filter: blur(20px);
+    }
+    .auth-icon {
+      font-size: 2.6rem;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .auth-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .auth-sub {
+      font-size: 0.83rem;
+      color: #64748b;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+    .auth-footer a {
+      color: #0ea5e9;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .auth-footer a:hover { text-decoration: underline; }
+    .auth-divider {
+      text-align: center;
+      margin: 18px 0;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      position: relative;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 38%;
+      height: 1px;
+      background: rgba(148,163,184,0.3);
+    }
+    .auth-divider::before { left: 0; }
+    .auth-divider::after  { right: 0; }
+    .error-box {
+      background: #ffe5e5;
+      color: #d32f2f;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="gt-body">
+<div class="gt-bg-mesh"></div>
+
+<nav class="navbar gt-nav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="{{ url_for('login') }}" class="btn btn-outline gt-btn-outline btn-sm">Student Login</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-icon">🎓</div>
+    <div class="auth-title">Teacher Login</div>
+    <div class="auth-sub">Sign in to manage your class elections</div>
+
+    <form method="POST" action="{{ url_for('teacher_login') }}">
+      {% if error %}
+      <div class="error-box">{{ error }}</div>
+      {% endif %}
+      <div class="form-group">
+        <label>Teacher ID</label>
+        <input type="text" name="teacher_id" placeholder="e.g. CSE-A-01" required autofocus
+               style="letter-spacing: 0.05em; font-family: 'Courier New', monospace; font-size: 0.95rem;">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="btn btn-primary gt-btn-primary" style="width:100%; margin-top:8px;">
+        Login →
+      </button>
+    </form>
+
+    <div class="auth-divider">or</div>
+
+    <div class="auth-footer">
+      Don't have an account?
+      <a href="{{ url_for('teacher_register') }}">Register here</a>
+    </div>
+    <div class="auth-footer" style="margin-top:10px;">
+      <a href="{{ url_for('login') }}">← Back to Student Login</a>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Admin Dashboard – Manage elections, candidates, and students.">
+  <title>Admin Dashboard – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="gt-body">
+
+<div class="gt-bg-mesh"></div>
+
+<nav class="navbar gt-nav" id="mainNav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <span style="color:var(--text-muted); font-size:0.9rem;">Admin</span>
+
+    <!-- ── Deadline Timer ── -->
+    <div id="deadlineTimerWidget" class="dt-normal" title="Next election deadline">
+      <span class="dt-icon">⏰</span>
+      <div class="dt-body">
+        <span class="dt-label-text" id="dtLabel">Loading…</span>
+        <span class="dt-count" id="dtCount">--:--:--</span>
+      </div>
+      <div class="dt-dots" id="dtDots"></div>
+    </div>
+
+    <a href="{{ url_for('logout') }}" class="btn btn-outline gt-btn-outline btn-sm" id="adminLogoutBtn">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="dashboard gt-dashboard">
+  <div class="dashboard-header anim-slide-down">
+    <h1>Welcome, <span>Admin</span></h1>
+    <p>Manage the entire CampusVote platform</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid stagger">
+    <div class="glass-card stat-card">
+      <div class="stat-number count-up" data-target="{{ total_elections }}">0</div>
+      <div class="stat-label">Central Elections</div>
+    </div>
+    <div class="glass-card stat-card">
+      <div class="stat-number count-up" data-target="{{ pending_nominations }}">0</div>
+      <div class="stat-label">Pending Nominations</div>
+    </div>
+    <div class="glass-card stat-card">
+      <div class="stat-number count-up" data-target="{{ total_students }}">0</div>
+      <div class="stat-label">Students</div>
+    </div>
+    <div class="glass-card stat-card">
+      <div class="stat-number count-up" data-target="{{ total_votes }}">0</div>
+      <div class="stat-label">Total Votes</div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="action-grid reveal" style="margin-top: 30px;">
+    <a href="{{ url_for('admin_manage_elections') }}" class="btn btn-primary gt-btn-primary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Manage Elections
+    </a>
+    <a href="{{ url_for('admin_nomination_control') }}" class="btn btn-primary gt-btn-primary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+      Nomination Control
+    </a>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script id="deadlineTimerData" type="application/json">{{ deadlines_json | safe }}</script>
+<script src="{{ url_for('static', filename='js/deadline_timer.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>
+
+

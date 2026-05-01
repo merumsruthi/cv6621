@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Class Teacher Dashboard – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="teacher-dashboard-page gt-body">
+<div class="gt-bg-mesh"></div>
+<nav class="navbar gt-nav" id="mainNav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <span style="color:var(--text-muted); font-size:0.9rem;">{{ session.teacher_name }} &nbsp;·&nbsp; <code style="font-size:0.82rem; background:rgba(0,0,0,0.06); padding:2px 7px; border-radius:6px;">{{ session.teacher_tid }}</code> &nbsp;({{ my_class }})</span>
+
+    <!-- ── Deadline Timer ── -->
+    <div id="deadlineTimerWidget" class="dt-normal" title="Next election deadline">
+      <span class="dt-icon">⏰</span>
+      <div class="dt-body">
+        <span class="dt-label-text" id="dtLabel">Loading…</span>
+        <span class="dt-count" id="dtCount">--:--:--</span>
+      </div>
+      <div class="dt-dots" id="dtDots"></div>
+    </div>
+
+    <a href="{{ url_for('teacher_logout') }}" class="btn btn-outline gt-btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="dashboard gt-dashboard">
+  <div class="dashboard-header anim-slide-down">
+    <h1>Welcome, <span>{{ session.teacher_name }}</span></h1>
+    <p>Class Teacher Dashboard | Assigned Class: <strong>{{ session.assigned_class }}</strong></p>
+  </div>
+
+  <button class="btn btn-primary gt-btn-primary reveal" onclick="openModal('createCRElectionModal')" style="margin-bottom: 24px;">
+    Create CR Election
+  </button>
+
+  <h2 class="section-title reveal">📋 My Class Elections</h2>
+  <div class="election-grid stagger">
+    {% for e in elections %}
+    <div class="glass-card election-card">
+      <h3>{{ e.title }}</h3>
+      <div class="election-dates" style="font-size:0.82rem; color:var(--text-muted); margin: 6px 0 4px;">
+        🗳️ Voting: {{ e.election_start_date[:10] }} — {{ e.election_end_date[:10] }}
+      </div>
+      <div class="election-dates" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+        📝 Nominations: {{ e.nomination_start_date[:10] }} — {{ e.nomination_end_date[:10] }}
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="badge {{ 'badge-active' if e.status == 'active' else 'badge-closed' }}">{{ e.status }}</span>
+        <a href="{{ url_for('cr_election_manage', elec_id=e.id) }}" class="btn btn-outline gt-btn-outline btn-sm">Manage</a>
+        <a href="{{ url_for('results', election_id=e.id) }}" class="btn btn-outline gt-btn-outline btn-sm">View Results</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="glass-card" style="padding:40px; text-align:center; grid-column:1/-1;">
+      <p style="color:var(--text-muted);">No CR elections created for your class yet.</p>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+
+<div class="modal-overlay" id="createCRElectionModal">
+  <div class="glass-card modal-content">
+    <div class="modal-header">
+      <h2>Create CR Election</h2>
+      <button class="modal-close" onclick="closeModal('createCRElectionModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('teacher_create_cr_election') }}">
+      <div class="form-group">
+        <label>Election Title</label>
+        <input type="text" name="title" value="{{ my_class }} CR Election" required>
+      </div>
+      <div class="form-group">
+        <label>Nomination Start Date/Time</label>
+        <input type="datetime-local" name="nomination_start_date" required>
+      </div>
+      <div class="form-group">
+        <label>Nomination End Date/Time</label>
+        <input type="datetime-local" name="nomination_end_date" required>
+      </div>
+      <div class="form-group">
+        <label>Election Start Date/Time</label>
+        <input type="datetime-local" name="election_start_date" required>
+      </div>
+      <div class="form-group">
+        <label>Election End Date/Time</label>
+        <input type="datetime-local" name="election_end_date" required>
+      </div>
+      <div class="form-group">
+        <label>Result Declaration Date/Time</label>
+        <input type="datetime-local" name="result_declaration_date" required>
+      </div>
+      <button type="submit" class="btn btn-primary gt-btn-primary" style="width:100%;">Create Election</button>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script id="deadlineTimerData" type="application/json">{{ deadlines_json | safe }}</script>
+<script src="{{ url_for('static', filename='js/deadline_timer.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nomination Control – Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="gt-body">
+<div class="gt-bg-mesh"></div>
+<nav class="navbar gt-nav" id="mainNav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline gt-btn-outline btn-sm">Dashboard</a>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline gt-btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="dashboard gt-dashboard">
+  <div class="dashboard-header reveal">
+    <h1>Nomination <span>Control Panel</span></h1>
+    {% if selection_view %}
+    <p>Select a position to review applicant nominations.</p>
+    {% else %}
+    <p>Reviewing nominations for <strong>{{ selected_role }}</strong>.</p>
+    {% endif %}
+  </div>
+
+  {% if selection_view %}
+  <!-- Role Selection View -->
+  <div class="action-grid reveal" style="margin-bottom: 24px;">
+    <button class="btn btn-primary gt-btn-primary" onclick="openModal('adminNominateModal')">
+      Nominate Student Directly
+    </button>
+    <button class="btn btn-outline gt-btn-outline" onclick="filterNoms('withdrawal', this)">
+      Withdrawal Requests ({{ withdrawal_requests|length }})
+    </button>
+  </div>
+
+  <div class="election-grid stagger">
+    {% for r in roles %}
+    <a href="{{ url_for('admin_nomination_control', role=r.position) }}" class="glass-card election-card" style="text-decoration: none; transition: transform 0.3s, box-shadow 0.3s;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; color:var(--text-dark);">{{ r.position }}</h3>
+        <span class="badge badge-primary" style="background:var(--primary); color:white;">{{ r.count }} Applicants</span>
+      </div>
+      <p style="margin-top:12px; color:var(--text-muted); font-size:0.9rem;">Click to manage nominations for this position.</p>
+    </a>
+    {% else %}
+    <div class="glass-card" style="padding:40px; text-align:center; grid-column:1/-1;">
+      <p style="color:var(--text-muted);">No nominations found in the system.</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Filtered Role View -->
+  <div class="action-grid reveal" style="margin-bottom: 24px;">
+    <a href="{{ url_for('admin_nomination_control') }}" class="btn btn-outline gt-btn-outline btn-sm">
+      &larr; Back to Role Selection
+    </a>
+    <div class="dashboard-tabs" style="margin: 0; border: none; padding: 0;">
+      <button class="btn btn-outline btn-sm gt-btn-outline active" onclick="filterNoms('all', this)">All ({{ nominations|length }})</button>
+      <button class="btn btn-outline btn-sm gt-btn-outline" onclick="filterNoms('self', this)">Student Requests ({{ pending_self }})</button>
+    </div>
+    <button class="btn btn-primary gt-btn-primary" onclick="openModal('adminNominateModal')">
+      Nominate Student Directly
+    </button>
+  </div>
+
+  <div class="table-wrapper reveal">
+    <table class="data-table" id="nominationTable">
+      <thead>
+        <tr><th>Student</th><th>Election & Position</th><th>Source</th><th>Content</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for n in nominations %}
+        <tr class="nom-row" data-source="{{ n.nomination_type }}">
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="{{ url_for('static', filename='uploads/' + n.photo) }}" alt="Photo" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+              <div>
+                <strong>{{ n.username }}</strong><br>
+                <small>{{ n.roll_number }}</small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <strong>{{ n.election_title }}</strong><br>
+            <span class="badge badge-outline" style="border:1px solid var(--primary); color:var(--primary); text-transform:none;">{{ n.position }}</span>
+          </td>
+          <td>
+            <span class="badge" style="background: rgba(0,0,0,0.05); color: var(--text-dark);">
+              {{ 'Self' if n.nomination_type == 'self' else n.nomination_type.capitalize() }}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline gt-btn-outline" style="padding: 4px 8px; font-size: 0.75rem;" 
+                    data-name="{{ n.username }}"
+                    data-manifesto="{{ n.manifesto }}"
+                    data-achievements="{{ n.achievements }}"
+                    onclick="viewManifesto(this)">
+              View Info
+            </button>
+          </td>
+          <td>
+            <span class="badge badge-{{ n.status.lower() }}">{{ n.status.capitalize() }}</span>
+            {% if n.status == 'rejected' and n.rejection_reason %}
+            <br><small style="color:var(--danger); font-size:0.7rem;">R: {{ n.rejection_reason }}</small>
+            {% endif %}
+          </td>
+          <td style="display:flex; gap:6px;">
+            {% if n.status == 'pending' %}
+            <form method="POST" action="{{ url_for('admin_handle_nomination', nom_id=n.id, action='approve') }}">
+              <button class="btn btn-sm btn-success">Approve</button>
+            </form>
+            <button class="btn btn-sm btn-danger" onclick="openRejectModal({{ n.id }})">Reject</button>
+            {% else %}
+            <span style="color:var(--text-muted); font-size:0.85rem;">Actioned</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;">No nominations found for this role.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- Withdrawal Requests Section -->
+  <div id="withdrawalSection" style="display: none;" class="reveal">
+    <div class="dashboard-header" style="margin-top: 40px; margin-bottom: 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h2>Withdrawal <span>Requests</span></h2>
+          <p>Manage student requests to withdraw from elections.</p>
+        </div>
+        <button class="btn btn-outline gt-btn-outline btn-sm" onclick="filterNoms('all')">&larr; Back to View</button>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr><th>Student</th><th>Election & Position</th><th>Nomination Status</th><th>Withdrawal Reason</th><th>Request Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for wr in withdrawal_requests %}
+          <tr>
+            <td>
+              <strong>{{ wr.username }}</strong><br>
+              <small>{{ wr.roll_number }}</small>
+            </td>
+            <td>
+              <strong>{{ wr.election_title }}</strong><br>
+              <span class="badge badge-outline" style="border:1px solid var(--primary); color:var(--primary); text-transform:none;">{{ wr.position }}</span>
+            </td>
+            <td>
+              <span class="badge badge-{{ wr.nomination_status.lower() }}">{{ wr.nomination_status.capitalize() }}</span>
+            </td>
+            <td>
+              <p style="font-size: 0.85rem; max-width: 250px; white-space: normal;">{{ wr.reason or 'No reason provided.' }}</p>
+            </td>
+            <td>
+              <span class="badge badge-{{ wr.status.lower() }}">{{ wr.status.capitalize() }}</span>
+              {% if wr.status == 'rejected' and wr.admin_reason %}
+              <br><small style="color:var(--danger); font-size:0.7rem;">R: {{ wr.admin_reason }}</small>
+              {% endif %}
+            </td>
+            <td style="display:flex; gap:6px;">
+              {% if wr.status == 'pending' %}
+              <form method="POST" action="{{ url_for('approve_withdrawal', req_id=wr.id) }}" onsubmit="return confirm('Approve this withdrawal? The student will be removed from candidates.');">
+                <button class="btn btn-sm btn-success">Approve</button>
+              </form>
+              <button class="btn btn-sm btn-danger" onclick="openRejectWithdrawModal({{ wr.id }})">Reject</button>
+              {% else %}
+              <span style="color:var(--text-muted); font-size:0.85rem;">Actioned</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;">No withdrawal requests found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- View Info Modal -->
+<div class="modal-overlay" id="manifestoModal">
+  <div class="glass-card modal-content" style="max-width: 600px;">
+    <div class="modal-header">
+      <h2 id="manifestoTitle">Student Info</h2>
+      <button class="modal-close" onclick="closeModal('manifestoModal')">&times;</button>
+    </div>
+    <div style="margin-bottom: 20px;">
+      <h5 style="color:var(--primary); margin-bottom: 8px;">Manifesto / Proposal</h5>
+      <p id="manifestoBody" style="font-size: 0.95rem; line-height: 1.6; color: var(--text-dark); background: rgba(0,0,0,0.03); padding: 15px; border-radius: 12px;"></p>
+    </div>
+    <div>
+      <h5 style="color:var(--primary); margin-bottom: 8px;">Key Achievements</h5>
+      <p id="achievementsBody" style="font-size: 0.9rem; line-height: 1.5; color: var(--text-muted);"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="glass-card modal-content">
+    <div class="modal-header">
+      <h2>Reject Nomination</h2>
+      <button class="modal-close" onclick="closeModal('rejectModal')">&times;</button>
+    </div>
+    <form id="rejectForm" method="POST" action="">
+      <div class="form-group">
+        <label>Reason for Rejection</label>
+        <textarea name="rejection_reason" rows="4" placeholder="Briefly explain why the nomination was rejected..." required></textarea>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;" onclick="closeModal('rejectModal')">Cancel</button>
+        <button type="submit" class="btn btn-danger" style="flex:1;">Confirm Rejection</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function filterNoms(type, btn) {
+    const nominationTable = document.querySelector('.table-wrapper');
+    const roleSelection = document.querySelector('.election-grid');
+    const withdrawalSection = document.getElementById('withdrawalSection');
+    const rows = document.querySelectorAll('.nom-row');
+    const tabs = document.querySelectorAll('.dashboard-tabs .btn');
+    
+    tabs.forEach(t => t.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    if (type === 'withdrawal') {
+      if (nominationTable) nominationTable.style.display = 'none';
+      if (roleSelection) roleSelection.style.display = 'none';
+      withdrawalSection.style.display = 'block';
+    } else {
+      if (nominationTable) nominationTable.style.display = 'block';
+      if (roleSelection) roleSelection.style.display = 'grid'; // Grid for the cards
+      withdrawalSection.style.display = 'none';
+      
+      if (rows.length > 0) {
+        rows.forEach(row => {
+          if (type === 'all' || row.dataset.source === type) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+      }
+    }
+  }
+
+  function viewManifesto(btn) {
+    const name = btn.dataset.name;
+    const manifesto = btn.dataset.manifesto;
+    const achievements = btn.dataset.achievements;
+    document.getElementById('manifestoTitle').textContent = name + "'s Submission";
+    document.getElementById('manifestoBody').textContent = manifesto || 'No manifesto provided.';
+    document.getElementById('achievementsBody').textContent = achievements || 'No achievements listed.';
+    openModal('manifestoModal');
+  }
+
+  function openRejectModal(nomId) {
+    const form = document.getElementById('rejectForm');
+    form.action = `/admin/nomination/${nomId}/reject`;
+    openModal('rejectModal');
+  }
+
+  function openRejectWithdrawModal(reqId) {
+    const form = document.getElementById('rejectWithdrawForm');
+    form.action = `/admin/withdrawal-request/${reqId}/reject`;
+    openModal('rejectWithdrawModal');
+  }
+</script>
+
+<!-- Reject Withdrawal Modal -->
+<div class="modal-overlay" id="rejectWithdrawModal">
+  <div class="glass-card modal-content">
+    <div class="modal-header">
+      <h2>Reject Withdrawal</h2>
+      <button class="modal-close" onclick="closeModal('rejectWithdrawModal')">&times;</button>
+    </div>
+    <form id="rejectWithdrawForm" method="POST" action="">
+      <div class="form-group">
+        <label>Reason for Rejection</label>
+        <textarea name="admin_reason" rows="4" placeholder="Explain why the withdrawal request was rejected..." required></textarea>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;" onclick="closeModal('rejectWithdrawModal')">Cancel</button>
+        <button type="submit" class="btn btn-danger" style="flex:1;">Confirm Rejection</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adminNominateModal">
+  <div class="glass-card modal-content">
+    <div class="modal-header">
+      <h2>Nominate Student</h2>
+      <button class="modal-close" onclick="closeModal('adminNominateModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('admin_nominate_student') }}" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>Select Student</label>
+        <select name="student_id" required>
+          {% for s in students %}
+          <option value="{{ s.id }}">{{ s.username }} ({{ s.roll_number }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Select Election</label>
+        <select name="election_id" required>
+          {% for e in elections %}
+          <option value="{{ e.id }}">{{ e.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Select Position</label>
+        <select name="position" required>
+          <option value="President">President</option>
+          <option value="Vice President">Vice President</option>
+          <option value="Secretary">Secretary</option>
+          <option value="Treasurer">Treasurer</option>
+          <option value="Joint Secretary">Joint Secretary</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Profile Picture (Optional)</label>
+        <input type="file" name="photo" accept="image/*">
+      </div>
+      <div class="form-group">
+        <label>Achievements (Optional)</label>
+        <textarea name="achievements" rows="3" placeholder="Enter student achievements"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary gt-btn-primary" style="width:100%;">Nominate & Approve</button>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

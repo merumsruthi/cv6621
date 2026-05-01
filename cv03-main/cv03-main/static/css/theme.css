@@ -1,0 +1,481 @@
+/* ═══════════════════════════════════════════════════════════════
+   CampusVote – LIGHT COLOURFUL THEME
+   Bright, airy palette inspired by the hero image
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --t-orange-600: #ea580c;
+  --t-orange-500: #f97316;
+  --t-orange-400: #fb923c;
+  --t-sky-500:    #0ea5e9;
+  --t-sky-400:    #38bdf8;
+  --t-sky-300:    #7dd3fc;
+  --t-violet-500: #8b5cf6;
+  --t-emerald-500:#10b981;
+  --t-rose-500:   #f43f5e;
+  --t-bg-page:    #f0f9ff;
+  --t-bg-card:    rgba(255,255,255,0.88);
+  --t-bg-glass:   rgba(255,255,255,0.70);
+  --t-border:     rgba(14,165,233,0.18);
+  --t-text-primary: #1e293b;
+  --t-text-muted:   #64748b;
+  --t-text-dim:     #94a3b8;
+}
+
+/* ── Body ─────────────────────────────────────────────────────── */
+.gt-body {
+  background: var(--t-bg-page) !important;
+  color: var(--t-text-primary) !important;
+  --primary: var(--t-orange-600);
+  --primary-dark: #c2410c;
+  --primary-light: var(--t-orange-400);
+  --gradient-orange: linear-gradient(135deg,#ea580c,#f97316);
+  --text-muted: var(--t-text-muted);
+  --text-dark: var(--t-text-primary);
+  --border-glass: var(--t-border);
+  --bg-glass: var(--t-bg-glass);
+}
+
+/* ── Animated light mesh background ──────────────────────────── */
+.gt-bg-mesh {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 10% 20%, rgba(14,165,233,0.13) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(234,88,12,0.10) 0%, transparent 50%),
+    radial-gradient(ellipse at 55% 10%, rgba(139,92,246,0.08) 0%, transparent 45%),
+    linear-gradient(160deg, #f0f9ff 0%, #fef9ee 50%, #fdf4ff 100%);
+  animation: tMeshPulse 20s ease-in-out infinite alternate;
+}
+@keyframes tMeshPulse { 0% { opacity:1; } 100% { opacity:0.88; } }
+
+/* ── Navbar ───────────────────────────────────────────────────── */
+.gt-nav {
+  background: rgba(255,255,255,0.82) !important;
+  backdrop-filter: blur(24px) !important;
+  border-bottom: 1px solid rgba(14,165,233,0.15) !important;
+  box-shadow: 0 2px 20px rgba(14,165,233,0.10) !important;
+}
+.gt-nav.scrolled {
+  background: rgba(255,255,255,0.97) !important;
+  box-shadow: 0 4px 28px rgba(14,165,233,0.14) !important;
+}
+.gt-nav .navbar-links a,
+.gt-nav .navbar-links button,
+.gt-nav .navbar-links span { color: var(--t-text-muted) !important; }
+.gt-nav .navbar-links a:hover,
+.gt-nav .navbar-links button:hover {
+  color: var(--t-sky-500) !important;
+  background: rgba(14,165,233,0.08) !important;
+}
+.gt-logo {
+  background: linear-gradient(135deg, var(--t-sky-500), var(--t-orange-500)) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* ── Glass cards ──────────────────────────────────────────────── */
+.gt-body .glass-card,
+.gt-dashboard .glass-card {
+  background: rgba(255,255,255,0.82) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(14,165,233,0.15) !important;
+  box-shadow: 0 4px 24px rgba(14,165,233,0.10), inset 0 1px 0 rgba(255,255,255,0.9) !important;
+  color: var(--t-text-primary) !important;
+}
+.gt-body .glass-card:hover,
+.gt-dashboard .glass-card:hover {
+  border-color: rgba(14,165,233,0.28) !important;
+  box-shadow: 0 8px 36px rgba(14,165,233,0.16) !important;
+  transform: translateY(-4px) !important;
+}
+
+/* ── Dashboard header ─────────────────────────────────────────── */
+.gt-dashboard { background: transparent !important; }
+.gt-dashboard .dashboard-header h1,
+.gt-body .dashboard-header h1 { color: var(--t-text-primary) !important; }
+.gt-dashboard .dashboard-header h1 span,
+.dashboard-header h1 span {
+  background: linear-gradient(135deg, var(--t-sky-500), var(--t-orange-500)) !important;
+  -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important;
+}
+.gt-dashboard .dashboard-header p { color: var(--t-text-muted) !important; }
+
+/* ── Stat cards ───────────────────────────────────────────────── */
+.gt-dashboard .stat-card .stat-number,
+.sd-stat-num {
+  background: linear-gradient(135deg, var(--t-sky-500), var(--t-orange-500)) !important;
+  -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important;
+}
+.gt-dashboard .stat-card .stat-label,
+.sd-stat-lbl { color: var(--t-text-muted) !important; }
+
+/* ── Tables ───────────────────────────────────────────────────── */
+.gt-body .data-table,
+.gt-dashboard .data-table {
+  background: rgba(255,255,255,0.82) !important;
+  border: 1px solid rgba(14,165,233,0.12) !important;
+}
+.gt-body .data-table th {
+  color: var(--t-sky-500) !important;
+  border-bottom-color: rgba(14,165,233,0.15) !important;
+  background: rgba(14,165,233,0.05) !important;
+}
+.gt-body .data-table td {
+  color: var(--t-text-primary) !important;
+  border-bottom-color: rgba(14,165,233,0.07) !important;
+}
+.gt-body .data-table tbody tr:hover { background: rgba(14,165,233,0.05) !important; }
+
+/* ── Section titles ───────────────────────────────────────────── */
+.gt-body .section-title,
+.gt-body h2,
+.gt-body h3 { color: var(--t-text-primary) !important; }
+.gt-body .dashboard p,
+.gt-body .election-dates { color: var(--t-text-muted) !important; }
+.gt-body .election-card h3 { color: var(--t-text-primary) !important; }
+
+/* ── Badges ───────────────────────────────────────────────────── */
+.badge-active {
+  background: rgba(14,165,233,0.12) !important; color: var(--t-sky-500) !important;
+  border: 1px solid rgba(14,165,233,0.25) !important;
+}
+.badge-voted {
+  background: rgba(16,185,129,0.12) !important; color: #059669 !important;
+  border: 1px solid rgba(16,185,129,0.25) !important;
+}
+.badge-closed {
+  background: rgba(239,68,68,0.10) !important; color: #dc2626 !important;
+  border: 1px solid rgba(239,68,68,0.20) !important;
+}
+.badge-pending {
+  background: rgba(245,158,11,0.12) !important; color: #d97706 !important;
+  border: 1px solid rgba(245,158,11,0.25) !important;
+  animation: tBadgePulse 2s infinite !important;
+}
+@keyframes tBadgePulse { 50% { box-shadow: 0 0 10px rgba(245,158,11,0.30); } }
+.badge-approved {
+  background: rgba(16,185,129,0.12) !important; color: #059669 !important;
+  border: 1px solid rgba(16,185,129,0.25) !important;
+}
+.badge-rejected {
+  background: rgba(239,68,68,0.10) !important; color: #dc2626 !important;
+  border: 1px solid rgba(239,68,68,0.20) !important;
+}
+.badge-not-voted {
+  background: rgba(245,158,11,0.10) !important; color: #d97706 !important;
+  border: 1px solid rgba(245,158,11,0.20) !important;
+}
+
+/* ── Forms ────────────────────────────────────────────────────── */
+.gt-body .form-group label { color: var(--t-text-muted) !important; }
+.gt-body .form-group input,
+.gt-body .form-group select,
+.gt-body .form-group textarea {
+  background: rgba(255,255,255,0.92) !important;
+  border: 1px solid rgba(14,165,233,0.20) !important;
+  color: var(--t-text-primary) !important; border-radius: 12px !important;
+}
+.gt-body .form-group input::placeholder,
+.gt-body .form-group textarea::placeholder { color: var(--t-text-dim) !important; }
+.gt-body .form-group input:focus,
+.gt-body .form-group select:focus,
+.gt-body .form-group textarea:focus {
+  border-color: var(--t-sky-400) !important;
+  box-shadow: 0 0 0 3px rgba(14,165,233,0.15) !important;
+  background: #fff !important; animation: none !important; outline: none !important;
+}
+.gt-body .form-extras a { color: var(--t-sky-500) !important; }
+.gt-body .form-extras label { color: var(--t-text-muted) !important; }
+
+/* ── Login card ───────────────────────────────────────────────── */
+.gt-login-wrapper { background: transparent !important; }
+.gt-login-wrapper .glass-card,
+.gt-login-wrapper .login-card {
+  background: rgba(255,255,255,0.95) !important;
+  border: 1px solid rgba(14,165,233,0.18) !important;
+  box-shadow: 0 24px 64px rgba(14,165,233,0.14) !important;
+  backdrop-filter: blur(24px) !important;
+}
+.gt-login-wrapper h2 { color: var(--t-text-primary) !important; }
+.gt-login-wrapper p { color: var(--t-text-muted) !important; }
+.gt-login-wrapper .tab-toggle {
+  background: rgba(14,165,233,0.06) !important;
+  border: 1px solid rgba(14,165,233,0.12) !important;
+}
+.gt-login-wrapper .tab-btn { color: var(--t-text-muted) !important; }
+.gt-login-wrapper .tab-btn.active {
+  background: linear-gradient(135deg,#ea580c,#f97316) !important;
+  color: #fff !important; box-shadow: 0 4px 14px rgba(234,88,12,0.40) !important;
+}
+.gt-login-wrapper .quote-slide { color: var(--t-text-muted) !important; }
+
+/* ── Modal ────────────────────────────────────────────────────── */
+.modal-overlay {
+  background: rgba(15,23,42,0.30) !important; backdrop-filter: blur(8px) !important;
+}
+.modal-overlay .glass-card {
+  background: rgba(255,255,255,0.97) !important;
+  border: 1px solid rgba(14,165,233,0.18) !important;
+  box-shadow: 0 24px 64px rgba(14,165,233,0.18) !important;
+  color: var(--t-text-primary) !important;
+}
+.modal-overlay .modal-header h2 { color: var(--t-sky-500) !important; }
+.modal-overlay .modal-close { color: var(--t-text-muted) !important; }
+.modal-overlay .modal-close:hover { color: var(--t-text-primary) !important; }
+.modal-overlay label,
+.modal-overlay p,
+.modal-overlay small { color: var(--t-text-muted) !important; }
+.modal-overlay h5 { color: var(--t-sky-500) !important; }
+
+/* ── Progress bars ────────────────────────────────────────────── */
+.gt-body .progress-bar { background: rgba(14,165,233,0.10) !important; }
+.gt-body .progress-fill,
+.gt-dashboard .progress-fill,
+.sd-progress-fill {
+  background: linear-gradient(90deg, var(--t-sky-400), var(--t-orange-500)) !important;
+}
+
+/* ── Results chart ────────────────────────────────────────────── */
+.gt-dashboard .chart-bar {
+  background: linear-gradient(180deg, var(--t-sky-400), var(--t-orange-500)) !important;
+}
+.gt-dashboard .chart-bar.winner {
+  box-shadow: 0 0 28px rgba(14,165,233,0.45), 0 0 56px rgba(14,165,233,0.18) !important;
+}
+.gt-dashboard .chart-value { color: var(--t-sky-500) !important; }
+.gt-dashboard .chart-label { color: var(--t-text-muted) !important; }
+
+/* ── Winner glow ──────────────────────────────────────────────── */
+.gt-dashboard .winner-glow { animation: tWinnerGlow 2s ease-in-out infinite !important; }
+@keyframes tWinnerGlow {
+  0%,100% { box-shadow: 0 4px 20px rgba(14,165,233,0.12); }
+  50%      { box-shadow: 0 8px 40px rgba(14,165,233,0.35), 0 0 60px rgba(14,165,233,0.12); }
+}
+.gt-dashboard .winner-glow-loop {
+  border-color: rgba(14,165,233,0.25) !important;
+  animation: tWinnerGlowLoop 3s ease-in-out infinite !important;
+}
+@keyframes tWinnerGlowLoop {
+  50% { box-shadow: 0 0 40px rgba(14,165,233,0.28), inset 0 0 16px rgba(14,165,233,0.06); }
+}
+
+/* ── Candidate cards ──────────────────────────────────────────── */
+.gt-dashboard .candidate-avatar {
+  background: linear-gradient(135deg, var(--t-sky-400), var(--t-orange-500)) !important;
+}
+.gt-body .candidate-card h3 { color: var(--t-text-primary) !important; }
+
+/* ── Countdown timer ──────────────────────────────────────────── */
+.countdown-timer {
+  background: rgba(14,165,233,0.10) !important; color: var(--t-sky-500) !important;
+  border: 1px solid rgba(14,165,233,0.22) !important;
+}
+
+/* ── Flash messages ───────────────────────────────────────────── */
+.gt-body .flash-msg {
+  background: rgba(255,255,255,0.95) !important;
+  border-color: rgba(14,165,233,0.18) !important;
+  color: var(--t-text-primary) !important;
+  box-shadow: 0 4px 20px rgba(14,165,233,0.12) !important;
+}
+
+/* ── Student dashboard ────────────────────────────────────────── */
+.sd-body { background: #f0f9ff !important; }
+.sd-bg {
+  background:
+    radial-gradient(ellipse at 10% 20%, rgba(14,165,233,0.10) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(234,88,12,0.07) 0%, transparent 50%) !important;
+}
+.sd-nav {
+  background: rgba(255,255,255,0.90) !important;
+  border-bottom-color: rgba(14,165,233,0.15) !important;
+  box-shadow: 0 2px 20px rgba(14,165,233,0.10) !important;
+}
+.sd-user-chip {
+  background: rgba(14,165,233,0.08) !important;
+  border-color: rgba(14,165,233,0.18) !important;
+}
+.sd-user-name { color: #1e293b !important; }
+.sd-user-class { color: var(--t-text-muted) !important; }
+.sd-user-avatar {
+  background: linear-gradient(135deg, var(--t-sky-400), var(--t-orange-500)) !important;
+}
+.sd-welcome {
+  background: linear-gradient(135deg, rgba(224,242,254,0.95), rgba(255,247,237,0.95)) !important;
+  border: 1px solid rgba(14,165,233,0.20) !important;
+  box-shadow: 0 8px 32px rgba(14,165,233,0.12) !important;
+}
+.sd-welcome-text h1 { color: #1e293b !important; }
+.sd-name-highlight { color: var(--t-sky-500) !important; }
+.sd-welcome-text p { color: var(--t-text-muted) !important; }
+.sd-welcome-badge span {
+  background: rgba(14,165,233,0.10) !important; color: var(--t-sky-500) !important;
+  border: 1px solid rgba(14,165,233,0.22) !important;
+}
+.sd-stat-card {
+  background: rgba(255,255,255,0.90) !important;
+  border-color: rgba(14,165,233,0.14) !important;
+  box-shadow: 0 4px 18px rgba(14,165,233,0.10) !important;
+}
+.sd-stat-card:hover {
+  border-color: rgba(14,165,233,0.28) !important;
+  box-shadow: 0 8px 32px rgba(14,165,233,0.16) !important;
+}
+.sd-icon-blue, .sd-icon-green, .sd-icon-amber, .sd-icon-purple {
+  background: rgba(14,165,233,0.10) !important;
+}
+.sd-section-title { color: #1e293b !important; }
+.sd-section-count {
+  background: rgba(14,165,233,0.08) !important; color: var(--t-sky-500) !important;
+}
+.sd-election-card {
+  background: rgba(255,255,255,0.90) !important;
+  border-color: rgba(14,165,233,0.12) !important;
+  box-shadow: 0 4px 18px rgba(14,165,233,0.08) !important;
+}
+.sd-election-card:hover {
+  border-color: rgba(14,165,233,0.26) !important;
+  box-shadow: 0 12px 36px rgba(14,165,233,0.14) !important;
+}
+.sd-card-header {
+  background: rgba(14,165,233,0.04) !important;
+  border-bottom-color: rgba(14,165,233,0.10) !important;
+}
+.sd-card-title { color: #1e293b !important; }
+.sd-card-dates { color: var(--t-text-dim) !important; }
+.sd-card-actions {
+  background: rgba(14,165,233,0.03) !important;
+  border-top-color: rgba(14,165,233,0.08) !important;
+}
+.sd-pill-voted    { background: rgba(16,185,129,0.12) !important; color: #059669 !important; }
+.sd-pill-pending  { background: rgba(245,158,11,0.10) !important; color: #d97706 !important; }
+.sd-pill-awaiting { background: rgba(14,165,233,0.06) !important; color: var(--t-text-dim) !important; }
+.sd-countdown-label { color: var(--t-text-dim) !important; }
+.sd-empty-state {
+  background: rgba(255,255,255,0.80) !important;
+  border-color: rgba(14,165,233,0.15) !important;
+}
+.sd-empty-state h3 { color: #1e293b !important; }
+.sd-empty-state p  { color: var(--t-text-muted) !important; }
+.sd-body .countdown-timer {
+  background: rgba(14,165,233,0.10) !important; color: var(--t-sky-500) !important;
+  border: 1px solid rgba(14,165,233,0.22) !important;
+}
+.sd-progress-track { background: rgba(14,165,233,0.10) !important; }
+.sd-progress-pct { color: var(--t-sky-500) !important; }
+
+/* ── Misc ─────────────────────────────────────────────────────── */
+.gt-body strong, .gt-body b { color: var(--t-text-primary) !important; }
+.gt-body small { color: var(--t-text-dim) !important; }
+
+/* ── Scrollbar ────────────────────────────────────────────────── */
+.gt-body ::-webkit-scrollbar { width: 6px; height: 6px; }
+.gt-body ::-webkit-scrollbar-track { background: rgba(14,165,233,0.04); }
+.gt-body ::-webkit-scrollbar-thumb { background: rgba(14,165,233,0.22); border-radius: 3px; }
+.gt-body ::-webkit-scrollbar-thumb:hover { background: rgba(14,165,233,0.40); }
+
+@media (max-width: 768px) {
+  .gt-nav { padding: 0 20px !important; }
+  .sd-nav { padding: 0 20px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Election Deadline Timer Widget
+   ═══════════════════════════════════════════════════════════════ */
+
+#deadlineTimerWidget {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+  transition: background 0.4s, border-color 0.4s, color 0.4s;
+  cursor: default;
+  user-select: none;
+}
+
+/* Normal state — blue */
+#deadlineTimerWidget.dt-normal {
+  background: rgba(14,165,233,0.10);
+  border-color: rgba(14,165,233,0.30);
+  color: #0369a1;
+}
+
+/* Warning — within 24 h — amber */
+#deadlineTimerWidget.dt-warning {
+  background: rgba(245,158,11,0.12);
+  border-color: rgba(245,158,11,0.40);
+  color: #b45309;
+}
+
+/* Urgent — within 1 h — red pulse */
+#deadlineTimerWidget.dt-urgent {
+  background: rgba(239,68,68,0.12);
+  border-color: rgba(239,68,68,0.45);
+  color: #dc2626;
+  animation: dtPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dtPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.30); }
+  50%       { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+}
+
+.dt-icon {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.dt-body {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.dt-label-text {
+  font-size: 0.68rem;
+  font-weight: 500;
+  opacity: 0.75;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-count {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-dots {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-left: 2px;
+}
+
+.dt-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.30;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.dt-dot.dt-dot-active {
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+/* Responsive — hide label text on small screens */
+@media (max-width: 640px) {
+  .dt-label-text { display: none; }
+  #deadlineTimerWidget { padding: 5px 10px; }
+}

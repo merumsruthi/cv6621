@@ -1,0 +1,499 @@
+/* ═══════════════════════════════════════════════════════════════
+   CampusVote – Dark Mode
+   Applied by adding class="dark" to <html>.
+   Overrides every light-mode colour without touching layout.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Core token overrides ─────────────────────────────────────── */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body,
+html.dark .gt-body,
+html.dark .sd-body,
+html.dark .lp-body {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+
+/* ── CSS variable overrides ───────────────────────────────────── */
+html.dark :root,
+html.dark body {
+  --primary:        #38bdf8;
+  --primary-dark:   #0ea5e9;
+  --primary-light:  #7dd3fc;
+  --accent:         #fb923c;
+  --bg-dark:        #0f172a;
+  --bg-card:        rgba(30,41,59,0.90);
+  --bg-glass:       rgba(30,41,59,0.70);
+  --text-white:     #f8fafc;
+  --text-muted:     #94a3b8;
+  --text-dark:      #e2e8f0;
+  --border-glass:   rgba(56,189,248,0.15);
+  --shadow-card:    0 10px 40px rgba(0,0,0,0.40);
+  --gradient-bg:    linear-gradient(135deg,#0f172a,#1e293b,#0f172a);
+  --pastel-yellow:  rgba(245,158,11,0.25);
+  --pastel-green:   rgba(16,185,129,0.25);
+  --pastel-red:     rgba(239,68,68,0.25);
+  --pastel-gold:    rgba(56,189,248,0.20);
+
+  /* theme.css tokens */
+  --t-bg-page:      #0f172a;
+  --t-bg-card:      rgba(30,41,59,0.90);
+  --t-bg-glass:     rgba(30,41,59,0.70);
+  --t-border:       rgba(56,189,248,0.15);
+  --t-text-primary: #e2e8f0;
+  --t-text-muted:   #94a3b8;
+  --t-text-dim:     #64748b;
+
+  /* green_theme.css tokens */
+  --g-50:  #0f172a;
+  --g-100: #1e293b;
+  --g-200: #334155;
+  --g-text:   #e2e8f0;
+  --g-muted:  #94a3b8;
+  --g-border: rgba(56,189,248,0.15);
+  --g-glass:  rgba(30,41,59,0.75);
+  --g-glass-border: rgba(56,189,248,0.20);
+}
+
+/* ── Page backgrounds ─────────────────────────────────────────── */
+html.dark .gt-bg-mesh {
+  background:
+    radial-gradient(ellipse at 10% 20%, rgba(56,189,248,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(234,88,12,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 55% 10%, rgba(139,92,246,0.05) 0%, transparent 45%),
+    linear-gradient(160deg, #0f172a 0%, #1a1f2e 50%, #130f1e 100%) !important;
+}
+html.dark .sd-bg {
+  background:
+    radial-gradient(ellipse at 10% 20%, rgba(56,189,248,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(234,88,12,0.05) 0%, transparent 50%) !important;
+}
+html.dark .lp-bg .lp-blob-1 { opacity: 0.12 !important; }
+html.dark .lp-bg .lp-blob-2 { opacity: 0.10 !important; }
+html.dark .lp-bg .lp-blob-3 { opacity: 0.08 !important; }
+html.dark .landing-bg {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1a2e 50%, #0f172a 100%) !important;
+}
+html.dark .gradient-bg {
+  background: linear-gradient(270deg, #0f172a, #1e293b, #130f1e, #0f172a) !important;
+}
+
+/* ── Navbars ──────────────────────────────────────────────────── */
+html.dark .gt-nav,
+html.dark .navbar,
+html.dark .sd-nav,
+html.dark .lp-nav,
+html.dark .landing-navbar {
+  background: rgba(15,23,42,0.92) !important;
+  border-bottom-color: rgba(56,189,248,0.12) !important;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.40) !important;
+}
+html.dark .gt-nav.scrolled,
+html.dark .navbar.scrolled,
+html.dark .lp-nav.lp-nav-scrolled {
+  background: rgba(15,23,42,0.98) !important;
+}
+html.dark .gt-nav .navbar-links a,
+html.dark .gt-nav .navbar-links span,
+html.dark .navbar-links a,
+html.dark .navbar-links span,
+html.dark .lp-nav-link { color: #94a3b8 !important; }
+html.dark .gt-nav .navbar-links a:hover,
+html.dark .navbar-links a:hover,
+html.dark .lp-nav-link:hover { color: #38bdf8 !important; background: rgba(56,189,248,0.08) !important; }
+html.dark .lp-nav-links { background: rgba(15,23,42,0.97) !important; }
+
+/* ── Glass cards ──────────────────────────────────────────────── */
+html.dark .glass-card,
+html.dark .gt-body .glass-card,
+html.dark .gt-dashboard .glass-card,
+html.dark .sd-stat-card,
+html.dark .sd-election-card,
+html.dark .sd-empty-state,
+html.dark .lp-feature-card,
+html.dark .feature-card {
+  background: rgba(30,41,59,0.88) !important;
+  border-color: rgba(56,189,248,0.12) !important;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.35) !important;
+  color: #e2e8f0 !important;
+}
+html.dark .glass-card:hover,
+html.dark .gt-body .glass-card:hover,
+html.dark .sd-election-card:hover,
+html.dark .sd-stat-card:hover {
+  border-color: rgba(56,189,248,0.25) !important;
+  box-shadow: 0 8px 36px rgba(0,0,0,0.45) !important;
+}
+
+/* ── Modals ───────────────────────────────────────────────────── */
+html.dark .modal-overlay {
+  background: rgba(0,0,0,0.65) !important;
+}
+html.dark .modal-overlay .glass-card,
+html.dark .modal-content {
+  background: rgba(15,23,42,0.98) !important;
+  border-color: rgba(56,189,248,0.18) !important;
+  color: #e2e8f0 !important;
+}
+html.dark .modal-overlay .modal-header h2 { color: #38bdf8 !important; }
+html.dark .modal-overlay .modal-close,
+html.dark .modal-close { color: #94a3b8 !important; }
+html.dark .modal-overlay label,
+html.dark .modal-overlay p,
+html.dark .modal-overlay small { color: #94a3b8 !important; }
+html.dark .about-modal {
+  background: rgba(15,23,42,0.98) !important;
+  border-color: rgba(56,189,248,0.18) !important;
+}
+
+/* ── Forms ────────────────────────────────────────────────────── */
+html.dark .form-group label,
+html.dark .gt-body .form-group label { color: #94a3b8 !important; }
+html.dark .form-group input,
+html.dark .form-group select,
+html.dark .form-group textarea,
+html.dark .gt-body .form-group input,
+html.dark .gt-body .form-group select,
+html.dark .gt-body .form-group textarea {
+  background: rgba(15,23,42,0.80) !important;
+  border-color: rgba(56,189,248,0.18) !important;
+  color: #e2e8f0 !important;
+}
+html.dark .form-group input::placeholder,
+html.dark .form-group textarea::placeholder { color: #475569 !important; }
+html.dark .form-group input:focus,
+html.dark .form-group select:focus,
+html.dark .form-group textarea:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56,189,248,0.15) !important;
+  background: rgba(15,23,42,0.95) !important;
+}
+html.dark .form-extras a { color: #38bdf8 !important; }
+html.dark .form-extras label { color: #94a3b8 !important; }
+html.dark input[readonly] { background: rgba(30,41,59,0.60) !important; color: #94a3b8 !important; }
+
+/* ── Tables ───────────────────────────────────────────────────── */
+html.dark .data-table,
+html.dark .gt-body .data-table {
+  background: rgba(30,41,59,0.85) !important;
+  border-color: rgba(56,189,248,0.10) !important;
+}
+html.dark .data-table th,
+html.dark .gt-body .data-table th {
+  color: #38bdf8 !important;
+  border-bottom-color: rgba(56,189,248,0.12) !important;
+  background: rgba(56,189,248,0.05) !important;
+}
+html.dark .data-table td,
+html.dark .gt-body .data-table td {
+  color: #e2e8f0 !important;
+  border-bottom-color: rgba(56,189,248,0.06) !important;
+}
+html.dark .data-table tbody tr:hover { background: rgba(56,189,248,0.05) !important; }
+
+/* ── Text ─────────────────────────────────────────────────────── */
+html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5 { color: #e2e8f0 !important; }
+html.dark p  { color: #94a3b8; }
+html.dark .gt-body strong, html.dark .gt-body b { color: #e2e8f0 !important; }
+html.dark .gt-body small { color: #64748b !important; }
+html.dark .gt-dashboard .dashboard-header h1,
+html.dark .gt-body .dashboard-header h1 { color: #e2e8f0 !important; }
+html.dark .gt-dashboard .dashboard-header p { color: #94a3b8 !important; }
+html.dark .sd-section-title,
+html.dark .sd-card-title,
+html.dark .sd-welcome-text h1,
+html.dark .sd-user-name,
+html.dark .sd-empty-state h3 { color: #e2e8f0 !important; }
+html.dark .sd-card-dates,
+html.dark .sd-countdown-label,
+html.dark .sd-user-class,
+html.dark .sd-welcome-text p,
+html.dark .sd-empty-state p { color: #94a3b8 !important; }
+html.dark .election-dates { color: #94a3b8 !important; }
+html.dark .election-card h3 { color: #e2e8f0 !important; }
+html.dark .section-title { color: #e2e8f0 !important; }
+html.dark .lp-hero-h1,
+html.dark .hero-center h1,
+html.dark .features-title { color: #e2e8f0 !important; }
+html.dark .lp-hero-sub,
+html.dark .hero-center p,
+html.dark .lp-feature-card p,
+html.dark .feature-card p { color: #94a3b8 !important; }
+html.dark .lp-feature-card h3,
+html.dark .feature-card h3 { color: #e2e8f0 !important; }
+html.dark .lp-footer-brand p,
+html.dark .lp-footer-bottom { color: #64748b !important; }
+html.dark .lp-footer-links a { color: #94a3b8 !important; }
+html.dark .lp-footer-links a:hover { color: #38bdf8 !important; }
+html.dark .lp-cta-inner h2 { color: #e2e8f0 !important; }
+html.dark .lp-cta-inner p  { color: #94a3b8 !important; }
+
+/* ── Welcome banner ───────────────────────────────────────────── */
+html.dark .sd-welcome {
+  background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95)) !important;
+  border-color: rgba(56,189,248,0.15) !important;
+}
+html.dark .sd-welcome-badge span {
+  background: rgba(56,189,248,0.10) !important;
+  border-color: rgba(56,189,248,0.20) !important;
+  color: #38bdf8 !important;
+}
+
+/* ── Card sub-sections ────────────────────────────────────────── */
+html.dark .sd-card-header {
+  background: rgba(56,189,248,0.04) !important;
+  border-bottom-color: rgba(56,189,248,0.08) !important;
+}
+html.dark .sd-card-actions {
+  background: rgba(56,189,248,0.03) !important;
+  border-top-color: rgba(56,189,248,0.06) !important;
+}
+html.dark .sd-section-count {
+  background: rgba(56,189,248,0.08) !important;
+  color: #38bdf8 !important;
+}
+html.dark .sd-user-chip {
+  background: rgba(56,189,248,0.08) !important;
+  border-color: rgba(56,189,248,0.15) !important;
+}
+
+/* ── Badges ───────────────────────────────────────────────────── */
+html.dark .badge-active  { background: rgba(56,189,248,0.12) !important; color: #38bdf8 !important; border-color: rgba(56,189,248,0.22) !important; }
+html.dark .badge-closed  { background: rgba(239,68,68,0.12)  !important; color: #f87171 !important; border-color: rgba(239,68,68,0.22) !important; }
+html.dark .badge-voted   { background: rgba(16,185,129,0.12) !important; color: #34d399 !important; border-color: rgba(16,185,129,0.22) !important; }
+html.dark .badge-pending { background: rgba(245,158,11,0.12) !important; color: #fbbf24 !important; border-color: rgba(245,158,11,0.22) !important; }
+html.dark .badge-approved{ background: rgba(16,185,129,0.12) !important; color: #34d399 !important; border-color: rgba(16,185,129,0.22) !important; }
+html.dark .badge-rejected{ background: rgba(239,68,68,0.12)  !important; color: #f87171 !important; border-color: rgba(239,68,68,0.22) !important; }
+html.dark .badge-not-voted{ background: rgba(245,158,11,0.10)!important; color: #fbbf24 !important; border-color: rgba(245,158,11,0.18) !important; }
+html.dark .sd-pill-voted    { background: rgba(16,185,129,0.12) !important; color: #34d399 !important; }
+html.dark .sd-pill-pending  { background: rgba(245,158,11,0.10) !important; color: #fbbf24 !important; }
+html.dark .sd-pill-awaiting { background: rgba(56,189,248,0.06) !important; color: #64748b !important; }
+
+/* ── Flash messages ───────────────────────────────────────────── */
+html.dark .flash-msg {
+  background: rgba(15,23,42,0.95) !important;
+  border-color: rgba(56,189,248,0.15) !important;
+  color: #e2e8f0 !important;
+}
+html.dark .flash-msg.success { background: rgba(16,185,129,0.15) !important; color: #34d399 !important; }
+html.dark .flash-msg.danger  { background: rgba(239,68,68,0.15)  !important; color: #f87171 !important; }
+html.dark .flash-msg.warning { background: rgba(245,158,11,0.15) !important; color: #fbbf24 !important; }
+
+/* ── Progress bars ────────────────────────────────────────────── */
+html.dark .progress-bar,
+html.dark .sd-progress-track { background: rgba(56,189,248,0.10) !important; }
+
+/* ── Countdown timer ──────────────────────────────────────────── */
+html.dark .countdown-timer,
+html.dark .sd-body .countdown-timer {
+  background: rgba(56,189,248,0.10) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56,189,248,0.20) !important;
+}
+
+/* ── Deadline timer widget ────────────────────────────────────── */
+html.dark #deadlineTimerWidget.dt-normal  { background: rgba(56,189,248,0.10) !important; border-color: rgba(56,189,248,0.28) !important; color: #7dd3fc !important; }
+html.dark #deadlineTimerWidget.dt-warning { background: rgba(245,158,11,0.12) !important; border-color: rgba(245,158,11,0.35) !important; color: #fbbf24 !important; }
+html.dark #deadlineTimerWidget.dt-urgent  { background: rgba(239,68,68,0.12)  !important; border-color: rgba(239,68,68,0.40) !important; color: #f87171 !important; }
+
+/* ── Stats bar (landing) ──────────────────────────────────────── */
+html.dark .lp-stats-bar {
+  background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95)) !important;
+  border-color: rgba(56,189,248,0.12) !important;
+}
+html.dark .lp-stat-num { color: #e2e8f0 !important; }
+html.dark .lp-stat-lbl { color: #94a3b8 !important; }
+html.dark .lp-stat-divider { background: rgba(56,189,248,0.15) !important; }
+
+/* ── Slider / announcements ───────────────────────────────────── */
+html.dark .lp-slide {
+  background: rgba(30,41,59,0.90) !important;
+  border-color: rgba(56,189,248,0.12) !important;
+}
+html.dark .lp-slide h3 { color: #e2e8f0 !important; }
+html.dark .lp-slide p  { color: #94a3b8 !important; }
+html.dark .lp-slider-btn {
+  background: rgba(56,189,248,0.08) !important;
+  border-color: rgba(56,189,248,0.18) !important;
+  color: #38bdf8 !important;
+}
+
+/* ── CTA banner ───────────────────────────────────────────────── */
+html.dark .lp-cta-banner {
+  background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(234,88,12,0.06)) !important;
+  border-color: rgba(56,189,248,0.12) !important;
+}
+
+/* ── Footer ───────────────────────────────────────────────────── */
+html.dark .lp-footer {
+  background: linear-gradient(180deg, rgba(15,23,42,0.98), rgba(15,23,42,1)) !important;
+  border-top-color: rgba(56,189,248,0.10) !important;
+}
+html.dark .lp-footer-inner { border-bottom-color: rgba(56,189,248,0.08) !important; }
+
+/* ── Scrollbar ────────────────────────────────────────────────── */
+html.dark ::-webkit-scrollbar-track { background: rgba(56,189,248,0.03) !important; }
+html.dark ::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.18) !important; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: rgba(56,189,248,0.35) !important; }
+
+/* ── Tab toggle (login) ───────────────────────────────────────── */
+html.dark .tab-toggle {
+  background: rgba(30,41,59,0.80) !important;
+  border-color: rgba(56,189,248,0.12) !important;
+}
+html.dark .tab-btn { color: #94a3b8 !important; }
+
+/* ── Login / auth cards ───────────────────────────────────────── */
+html.dark .login-card,
+html.dark .auth-card,
+html.dark .gt-login-wrapper .glass-card,
+html.dark .gt-login-wrapper .login-card {
+  background: rgba(15,23,42,0.97) !important;
+  border-color: rgba(56,189,248,0.15) !important;
+}
+html.dark .auth-title,
+html.dark .gt-login-wrapper h2 { color: #e2e8f0 !important; }
+html.dark .auth-sub,
+html.dark .gt-login-wrapper p  { color: #94a3b8 !important; }
+
+/* ── Quote card (login page) ──────────────────────────────────── */
+html.dark .quote-card {
+  background: rgba(15,23,42,0.90) !important;
+  border-color: rgba(56,189,248,0.15) !important;
+}
+html.dark .quote-text { color: #e2e8f0 !important; }
+html.dark .q-tagline  { color: #94a3b8 !important; }
+html.dark .q-stat {
+  background: rgba(30,41,59,0.65) !important;
+  border-color: rgba(56,189,248,0.12) !important;
+}
+html.dark .q-stat-lbl { color: #94a3b8 !important; }
+
+/* ── Campaign video dropzone ──────────────────────────────────── */
+html.dark .cv-dropzone {
+  background: rgba(15,23,42,0.80) !important;
+  border-color: rgba(56,189,248,0.20) !important;
+}
+html.dark .cv-dropzone-text,
+html.dark .cv-dropzone-sub { color: #94a3b8 !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Dark Mode Toggle — Navbar button (.cv-dm-toggle)
+   Injected into every page's navbar by dark_mode.js
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Spin animation on click */
+@keyframes dmSpin {
+  from { transform: rotate(0deg) scale(1.12); }
+  to   { transform: rotate(360deg) scale(1); }
+}
+.cv-dm-toggle.dm-spin {
+  animation: dmSpin 0.4s ease forwards;
+}
+
+/* ── Login page — dark mode ───────────────────────────────────── */
+html.dark body.gt-body {
+  background: linear-gradient(160deg, #0f172a 0%, #1a1f2e 50%, #130f1e 100%) !important;
+}
+html.dark .login-form-panel {
+  background: rgba(15,23,42,0.92) !important;
+  border-color: rgba(56,189,248,0.15) !important;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.50), 0 4px 16px rgba(0,0,0,0.30) !important;
+}
+html.dark .q-stat {
+  background: rgba(30,41,59,0.82) !important;
+  border-color: rgba(56,189,248,0.12) !important;
+}
+html.dark .q-stat:nth-child(2) { border-left-color: #0ea5e9 !important; }
+html.dark .q-stat:nth-child(3) { border-left-color: #10b981 !important; }
+html.dark .q-stat:nth-child(4) { border-left-color: #8b5cf6 !important; }
+html.dark .q-stat:nth-child(5) { border-left-color: #f97316 !important; }
+html.dark .q-stat-icon { background: rgba(56,189,248,0.10) !important; }
+html.dark .q-stat-lbl { color: #94a3b8 !important; }
+html.dark .quote-card {
+  background: linear-gradient(145deg,
+    rgba(15,23,42,0.92) 0%,
+    rgba(30,27,46,0.90) 60%,
+    rgba(15,23,42,0.92) 100%) !important;
+  border-color: rgba(56,189,248,0.15) !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.40) !important;
+}
+html.dark .quote-text { color: #e2e8f0 !important; }
+html.dark .q-tagline  { color: #64748b !important; }
+html.dark .q-tagline strong { color: #38bdf8 !important; }
+
+/* ══════════════════════════════════════════════════════════════
+   DARK MODE — Button overrides
+   ══════════════════════════════════════════════════════════════ */
+
+html.dark .btn-primary,
+html.dark .gt-btn-primary {
+  background: #0ea5e9;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(14,165,233,0.35);
+}
+html.dark .btn-primary:hover,
+html.dark .gt-btn-primary:hover {
+  background: #38bdf8;
+  box-shadow: 0 4px 18px rgba(14,165,233,0.50);
+  transform: translateY(-2px);
+  color: #fff;
+}
+
+html.dark .btn-outline,
+html.dark .gt-btn-outline {
+  background: transparent;
+  color: #38bdf8;
+  border: 1.5px solid rgba(56,189,248,0.45);
+  box-shadow: none;
+}
+html.dark .btn-outline:hover,
+html.dark .gt-btn-outline:hover {
+  background: rgba(56,189,248,0.10);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+  box-shadow: 0 2px 10px rgba(56,189,248,0.18);
+  transform: translateY(-1px);
+}
+
+html.dark .btn-success {
+  background: #0ea5e9;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(14,165,233,0.30);
+}
+html.dark .btn-success:hover {
+  background: #38bdf8;
+  box-shadow: 0 4px 16px rgba(14,165,233,0.45);
+  transform: translateY(-2px);
+}
+html.dark .btn-success[disabled],
+html.dark .btn-success:disabled {
+  background: rgba(56,189,248,0.14);
+  color: #38bdf8;
+  box-shadow: none;
+  transform: none;
+}
+
+html.dark .btn-danger {
+  background: #ef4444;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(239,68,68,0.30);
+}
+html.dark .btn-danger:hover {
+  background: #f87171;
+  box-shadow: 0 4px 16px rgba(239,68,68,0.45);
+  transform: translateY(-2px);
+}
+
+html.dark .btn-vote,
+html.dark .btn-glow,
+html.dark .sd-vote-btn {
+  animation: dmBtnPulse 2.2s ease-in-out infinite;
+}
+@keyframes dmBtnPulse {
+  0%,100% { box-shadow: 0 2px 8px rgba(14,165,233,0.35); }
+  50%      { box-shadow: 0 4px 22px rgba(14,165,233,0.60); }
+}

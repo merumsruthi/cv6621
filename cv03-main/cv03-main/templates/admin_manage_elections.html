@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Elections – Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="gt-body">
+<div class="gt-bg-mesh"></div>
+<nav class="navbar gt-nav" id="mainNav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline gt-btn-outline btn-sm">Dashboard</a>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline gt-btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="dashboard gt-dashboard">
+  <div class="dashboard-header reveal">
+    <h1>Manage <span>Central Elections</span></h1>
+    <p>Create and monitor central elections.</p>
+  </div>
+
+  <div class="action-grid reveal" style="margin-bottom: 24px;">
+    <button class="btn btn-primary gt-btn-primary" id="createBtn" onclick="openModal('createElectionModal')">
+      Create Election
+    </button>
+    <button class="btn btn-danger" id="deleteModeBtn" onclick="toggleDeleteMode()">
+      Delete Elections
+    </button>
+    <button class="btn btn-outline gt-btn-outline" id="cancelDeleteBtn" onclick="toggleDeleteMode()" style="display: none;">
+      Cancel
+    </button>
+  </div>
+
+  <form id="deleteForm" method="POST" action="{{ url_for('admin_delete_elections') }}" onsubmit="return confirmDeletion()">
+    <div class="table-wrapper reveal">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="delete-col" style="display: none;"><input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)"></th>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Nominations</th>
+            <th>Election</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in elections %}
+          <tr>
+            <td class="delete-col" style="display: none;">
+              <input type="checkbox" name="election_ids" value="{{ e.id }}" class="election-checkbox">
+            </td>
+            <td>{{ e.id }}</td>
+            <td>{{ e.title }}</td>
+            <td style="font-size: 0.85rem;">{{ e.nomination_start_date[:10] }} to {{ e.nomination_end_date[:10] }}</td>
+            <td style="font-size: 0.85rem;">{{ e.election_start_date[:10] }} to {{ e.election_end_date[:10] }}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="{{ url_for('results', election_id=e.id) }}" class="btn btn-sm btn-outline gt-btn-outline">Results</a>
+              <a href="{{ url_for('admin_election_analytics', election_id=e.id) }}" class="btn btn-sm btn-primary gt-btn-primary">Analytics</a>
+              <button type="button" class="btn btn-sm btn-success"
+                onclick="openEditDates({{ e.id }}, '{{ e.title }}',
+                  '{{ e.nomination_start_date or '' }}', '{{ e.nomination_end_date or '' }}',
+                  '{{ e.election_start_date or '' }}', '{{ e.election_end_date or '' }}',
+                  '{{ e.result_declaration_date or '' }}')">
+                ✏️ Edit Dates
+              </button>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;">No central elections created yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    
+    <div id="deleteActionRow" style="display: none; margin-top: 20px; text-align: right;" class="reveal">
+      <button type="submit" class="btn btn-danger btn-glow">Delete Selected</button>
+    </div>
+  </form>
+</main>
+
+<script>
+  function toggleDeleteMode() {
+    const deleteCols = document.querySelectorAll('.delete-col');
+    const deleteActionRow = document.getElementById('deleteActionRow');
+    const deleteModeBtn = document.getElementById('deleteModeBtn');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const createBtn = document.getElementById('createBtn');
+    
+    const isHidden = deleteCols[0].style.display === 'none';
+    
+    deleteCols.forEach(col => col.style.display = isHidden ? 'table-cell' : 'none');
+    deleteActionRow.style.display = isHidden ? 'block' : 'none';
+    deleteModeBtn.style.display = isHidden ? 'none' : 'inline-flex';
+    cancelDeleteBtn.style.display = isHidden ? 'inline-flex' : 'none';
+    createBtn.style.display = isHidden ? 'none' : 'inline-flex';
+  }
+
+  function toggleSelectAll(source) {
+    const checkboxes = document.querySelectorAll('.election-checkbox');
+    checkboxes.forEach(cb => cb.checked = source.checked);
+  }
+
+  function confirmDeletion() {
+    const checkedCount = document.querySelectorAll('.election-checkbox:checked').length;
+    if (checkedCount === 0) {
+      alert('Please select at least one election to delete.');
+      return false;
+    }
+    return confirm(`Are you sure you want to delete the ${checkedCount} selected election(s)? This action cannot be undone and will delete all related nominations, candidates, and votes.`);
+  }
+</script>
+
+<div class="modal-overlay" id="createElectionModal">
+  <div class="glass-card modal-content">
+    <div class="modal-header">
+      <h2>Create Central Election</h2>
+      <button class="modal-close" onclick="closeModal('createElectionModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('admin_create_election') }}">
+      <div class="form-group">
+        <label>Election Title</label>
+        <input type="text" name="title" required>
+      </div>
+      <div class="form-group">
+        <label>Nomination Start Date/Time</label>
+        <input type="datetime-local" name="nomination_start_date" required>
+      </div>
+      <div class="form-group">
+        <label>Nomination End Date/Time</label>
+        <input type="datetime-local" name="nomination_end_date" required>
+      </div>
+      <div class="form-group">
+        <label>Election Start Date/Time</label>
+        <input type="datetime-local" name="election_start_date" required>
+      </div>
+      <div class="form-group">
+        <label>Election End Date/Time</label>
+        <input type="datetime-local" name="election_end_date" required>
+      </div>
+      <div class="form-group">
+        <label>Result Declaration Date/Time</label>
+        <input type="datetime-local" name="result_declaration_date" required>
+      </div>
+      <button type="submit" class="btn btn-primary gt-btn-primary" style="width:100%;">Create Election</button>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+
+<!-- ── Edit Dates Modal ── -->
+<div class="modal-overlay" id="editDatesModal">
+  <div class="glass-card modal-content">
+    <div class="modal-header">
+      <h2 id="editDatesTitle">Edit Election Dates</h2>
+      <button class="modal-close" onclick="closeModal('editDatesModal')">&times;</button>
+    </div>
+    <form method="POST" id="editDatesForm" action="">
+      <div class="form-group">
+        <label>Nomination Start</label>
+        <input type="datetime-local" name="nomination_start_date" id="editNomStart">
+      </div>
+      <div class="form-group">
+        <label>Nomination End</label>
+        <input type="datetime-local" name="nomination_end_date" id="editNomEnd">
+      </div>
+      <div class="form-group">
+        <label>Election Start</label>
+        <input type="datetime-local" name="election_start_date" id="editElecStart">
+      </div>
+      <div class="form-group">
+        <label>Election End</label>
+        <input type="datetime-local" name="election_end_date" id="editElecEnd">
+      </div>
+      <div class="form-group">
+        <label>Result Declaration</label>
+        <input type="datetime-local" name="result_declaration_date" id="editResultDate">
+      </div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1" onclick="closeModal('editDatesModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary gt-btn-primary" style="flex:1">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openEditDates(id, title, nomStart, nomEnd, elecStart, elecEnd, resultDate) {
+    document.getElementById('editDatesTitle').textContent = 'Edit Dates: ' + title;
+    document.getElementById('editDatesForm').action = '/admin/election/' + id + '/edit-dates';
+    const fmt = function(s) { return s ? s.slice(0,16) : ''; };
+    document.getElementById('editNomStart').value   = fmt(nomStart);
+    document.getElementById('editNomEnd').value     = fmt(nomEnd);
+    document.getElementById('editElecStart').value  = fmt(elecStart);
+    document.getElementById('editElecEnd').value    = fmt(elecEnd);
+    document.getElementById('editResultDate').value = fmt(resultDate);
+    openModal('editDatesModal');
+  }
+</script>
+</body>
+</html>

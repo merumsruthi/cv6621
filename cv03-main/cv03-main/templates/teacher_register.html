@@ -1,0 +1,277 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Registration – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 60px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.95);
+      border-radius: 28px;
+      padding: 48px 44px 40px;
+      box-shadow:
+        0 4px 6px rgba(0,0,0,0.04),
+        0 16px 40px rgba(14,165,233,0.12),
+        0 32px 64px rgba(0,0,0,0.06);
+      backdrop-filter: blur(20px);
+    }
+    .auth-icon {
+      font-size: 2.6rem;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .auth-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .auth-sub {
+      font-size: 0.83rem;
+      color: #64748b;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+    .auth-footer a {
+      color: #0ea5e9;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .auth-footer a:hover { text-decoration: underline; }
+    .class-hint {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    @media (max-width: 520px) {
+      .auth-card { padding: 36px 24px 32px; }
+      .form-row  { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="gt-body">
+<div class="gt-bg-mesh"></div>
+
+<nav class="navbar gt-nav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="{{ url_for('teacher_login') }}" class="btn btn-outline gt-btn-outline btn-sm">Teacher Login</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-icon">🎓</div>
+    <div class="auth-title">Teacher Registration</div>
+    <div class="auth-sub">Create your account to manage CR elections for your class</div>
+
+    <!-- Step 1: Email + OTP request -->
+    <div id="trStep1">
+      <p style="font-size:0.83rem; color:#64748b; margin-bottom:20px;">
+        Enter your college email address to receive a verification OTP.
+      </p>
+      <div class="form-group">
+        <label>Email Address <span style="color:#ef4444;">*</span></label>
+        <input type="email" id="trEmail" placeholder="your@college.edu" autofocus autocomplete="email">
+      </div>
+      <button type="button" class="btn btn-primary gt-btn-primary" style="width:100%;"
+              onclick="trSendOtp()">Send OTP →</button>
+      <p id="trStep1Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+    </div>
+
+    <!-- Step 2: OTP verification -->
+    <div id="trStep2" style="display:none;">
+      <p style="font-size:0.83rem; color:#64748b; margin-bottom:20px;">
+        Enter the 6-digit OTP sent to <strong id="trEmailDisplay"></strong>.
+      </p>
+      <div class="form-group">
+        <label>One-Time Password</label>
+        <input type="text" id="trOtp" placeholder="e.g. 482910" maxlength="6"
+               style="letter-spacing:0.2em; font-size:1.2rem; text-align:center;"
+               autocomplete="one-time-code">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-primary gt-btn-primary" style="flex:1;"
+                onclick="trVerifyOtp()">Verify OTP</button>
+        <button type="button" class="btn btn-outline gt-btn-outline" style="flex:1;"
+                onclick="trBackToStep1()">Resend</button>
+      </div>
+      <p id="trStep2Msg" style="font-size:0.8rem; margin-top:12px; min-height:18px;"></p>
+    </div>
+
+    <!-- Step 3: Full registration form -->
+    <div id="trStep3" style="display:none;">
+      <p style="font-size:0.83rem; color:#22c55e; margin-bottom:16px;">
+        ✓ Email verified — complete your registration.
+      </p>
+      <form method="POST" action="{{ url_for('teacher_register') }}">
+
+        <!-- Verified email — pre-filled and readonly -->
+        <div class="form-group">
+          <label>Email <span style="color:#22c55e; font-size:0.8rem;">✓ Verified</span></label>
+          <input type="email" name="email" id="trEmailFinal" readonly
+                 style="background:#f0fdf4; border-color:#86efac; color:#166534;">
+        </div>
+
+        <div class="form-group">
+          <label>Teacher ID <span style="color:#ef4444;">*</span></label>
+          <input type="text" name="teacher_id"
+                 placeholder="e.g. CSE-A-01, MECH-B-02"
+                 required
+                 style="letter-spacing: 0.05em; font-family: 'Courier New', monospace; font-size: 0.95rem;"
+                 pattern="[A-Za-z0-9\-]+" title="Letters, numbers and hyphens only">
+          <div class="class-hint">🪪 This will be your login credential. Use a format like <strong>CSE-A-01</strong>.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name <span style="color:#ef4444;">*</span></label>
+            <input type="text" name="name" placeholder="e.g. Dr. Priya Sharma" required>
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <input type="text" name="department" placeholder="e.g. Computer Science">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Assigned Class <span style="color:#ef4444;">*</span></label>
+          <input type="text" name="assigned_class" placeholder="e.g. CSE-A, MECH-B, IT-C" required>
+          <div class="class-hint">⚠ Each class can only have one teacher. This cannot be changed later.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Password <span style="color:#ef4444;">*</span></label>
+          <input type="password" name="password" placeholder="Create a strong password" required minlength="6">
+        </div>
+
+        <button type="submit" class="btn btn-primary gt-btn-primary" style="width:100%; margin-top:8px;">
+          Create Account →
+        </button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      Already have an account?
+      <a href="{{ url_for('teacher_login') }}">Login here</a>
+    </div>
+    <div class="auth-footer" style="margin-top:10px;">
+      <a href="{{ url_for('login') }}">← Back to Student Login</a>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+function trMsg(elId, text, isError) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = isError ? '#ef4444' : '#22c55e';
+}
+
+function trBackToStep1() {
+  document.getElementById('trStep2').style.display = 'none';
+  document.getElementById('trStep1').style.display = 'block';
+  trMsg('trStep1Msg', '', false);
+  const otpEl = document.getElementById('trOtp');
+  if (otpEl) otpEl.value = '';
+}
+
+function trSendOtp() {
+  const email = document.getElementById('trEmail').value.trim();
+  if (!email || !email.includes('@')) {
+    trMsg('trStep1Msg', 'Please enter a valid email address.', true);
+    return;
+  }
+  trMsg('trStep1Msg', 'Sending OTP…', false);
+
+  const fd = new FormData();
+  fd.append('email', email);
+  fd.append('reg_type', 'teacher');
+
+  fetch('{{ url_for("send_registration_otp") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('trEmailDisplay').textContent = email;
+        document.getElementById('trStep1').style.display = 'none';
+        document.getElementById('trStep2').style.display = 'block';
+        trMsg('trStep2Msg', data.message, false);
+      } else {
+        trMsg('trStep1Msg', data.message, true);
+      }
+    })
+    .catch(() => trMsg('trStep1Msg', 'Network error. Please try again.', true));
+}
+
+function trVerifyOtp() {
+  const email = document.getElementById('trEmail').value.trim();
+  const otp   = document.getElementById('trOtp').value.trim();
+  if (!otp || otp.length !== 6) {
+    trMsg('trStep2Msg', 'Please enter the 6-digit OTP.', true);
+    return;
+  }
+  trMsg('trStep2Msg', 'Verifying…', false);
+
+  const fd = new FormData();
+  fd.append('email', email);
+  fd.append('otp', otp);
+  fd.append('reg_type', 'teacher');
+
+  fetch('{{ url_for("verify_registration_otp") }}', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('trStep2').style.display = 'none';
+        document.getElementById('trStep3').style.display = 'block';
+        const emailFinal = document.getElementById('trEmailFinal');
+        if (emailFinal) emailFinal.value = email;
+      } else {
+        trMsg('trStep2Msg', data.message, true);
+      }
+    })
+    .catch(() => trMsg('trStep2Msg', 'Network error. Please try again.', true));
+}
+</script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CampusVote – Secure, transparent, student-powered digital elections for your college.">
+  <title>CampusVote – Student Council Election System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="lp-body">
+
+<!-- Animated background blobs (visible only outside hero) -->
+<div class="lp-bg">
+  <div class="lp-blob lp-blob-1"></div>
+  <div class="lp-blob lp-blob-2"></div>
+  <div class="lp-blob lp-blob-3"></div>
+</div>
+
+<!-- ═══ NAVBAR ═══════════════════════════════════════════════════ -->
+<nav class="lp-nav" id="lpNav">
+  <a href="/" class="lp-nav-logo">
+    <span class="lp-logo-icon">🗳️</span>
+    <span class="lp-logo-text">CampusVote</span>
+  </a>
+  <button class="lp-hamburger" id="lpHamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="lp-nav-links" id="lpNavLinks">
+    <!-- Dark / Light mode toggle — before Home -->
+    <button class="lp-nav-dm-toggle" id="lpDarkToggle" aria-label="Toggle dark mode" title="Toggle dark / light mode">🌙</button>
+    <a href="/" class="lp-nav-link lp-active">Home</a>
+    <button class="lp-nav-link lp-about-btn" id="aboutNavBtn" onclick="openAboutModal()">About Us</button>
+    <a href="#stats-bar" class="lp-nav-link">Elections</a>
+    <a href="{{ url_for('login') }}" class="lp-btn lp-btn-nav">Login →</a>
+  </div>
+</nav>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ═══ HERO ══════════════════════════════════════════════════════ -->
+<header class="lp-hero lp-hero-v2" id="home">
+
+  <!-- Pastel gradient background -->
+  <div class="lp-v2-bg" aria-hidden="true">
+    <div class="lp-v2-glow lp-v2-glow-blue"></div>
+    <div class="lp-v2-glow lp-v2-glow-pink"></div>
+    <div class="lp-v2-glow lp-v2-glow-peach"></div>
+    <!-- Leaf decorations -->
+    <div class="lp-v2-leaf lp-v2-leaf-l"></div>
+    <div class="lp-v2-leaf lp-v2-leaf-r"></div>
+  </div>
+
+  <!-- ── Text content — LEFT ── -->
+  <div class="lp-hero-content-wrap">
+    <div class="lp-hero-text lp-fade-right">
+
+      <span class="lp-eyebrow">🎓 Campus Election Platform</span>
+
+      <h1 class="lp-hero-h1">
+        Vote <span class="lp-gradient-text">Today.</span>
+      </h1>
+
+      <p class="lp-hero-sub">
+        A secure online voting system for campus elections —<br>
+        transparent, fast, and built for every student.
+      </p>
+
+      <div class="lp-hero-btns">
+        {% if session.user_id %}
+        <a href="{{ url_for('student_dashboard') }}" class="lp-btn lp-btn-primary">Go to Dashboard</a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="lp-btn lp-btn-primary">Register / Login</a>
+        <a href="#features" class="lp-btn lp-btn-hero-outline">Read More ↓</a>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Illustration — RIGHT ── -->
+  <div class="lp-v2-scene" aria-hidden="true">
+
+    <!-- Floating feature icon chips -->
+    <div class="lp-v2-chip lp-v2-chip-shield">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6L12 2z" fill="url(#chipShield)" opacity="0.9"/><path d="M9 12l2 2 4-4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="chipShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs></svg>
+    </div>
+
+    <div class="lp-v2-chip lp-v2-chip-chart">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="12" width="4" height="9" rx="1.5" fill="url(#chipChart)"/><rect x="10" y="7" width="4" height="14" rx="1.5" fill="url(#chipChart)" opacity="0.75"/><rect x="17" y="3" width="4" height="18" rx="1.5" fill="url(#chipChart)" opacity="0.55"/><defs><linearGradient id="chipChart" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs></svg>
+    </div>
+
+    <div class="lp-v2-chip lp-v2-chip-people">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3.5" fill="url(#chipPeople)"/><path d="M2 20c0-3.87 3.13-7 7-7s7 3.13 7 7" stroke="url(#chipPeople)" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="17" cy="8" r="2.5" fill="url(#chipPeople)" opacity="0.6"/><path d="M20 20c0-2.76-1.34-5.2-3.4-6.7" stroke="url(#chipPeople)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.6"/><defs><linearGradient id="chipPeople" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs></svg>
+    </div>
+
+    <div class="lp-v2-chip lp-v2-chip-pie">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2a10 10 0 0 1 10 10H12V2z" fill="url(#chipPie)"/><path d="M12 12L20.7 17A10 10 0 0 1 3.3 17L12 12z" fill="url(#chipPie)" opacity="0.55"/><path d="M12 12L3.3 7A10 10 0 0 1 12 2v10z" fill="url(#chipPie)" opacity="0.35"/><defs><linearGradient id="chipPie" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs></svg>
+    </div>
+
+    <div class="lp-v2-chip lp-v2-chip-user">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" fill="url(#chipUser)"/><path d="M4 20c0-4.42 3.58-8 8-8s8 3.58 8 8" stroke="url(#chipUser)" stroke-width="1.8" stroke-linecap="round" fill="none"/><defs><linearGradient id="chipUser" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs></svg>
+    </div>
+
+    <!-- Podium / platform -->
+    <div class="lp-v2-podium">
+      <div class="lp-v2-podium-top"></div>
+      <div class="lp-v2-podium-base"></div>
+    </div>
+
+    <!-- Phone shell -->
+    <div class="lp-v2-phone">
+      <div class="lp-v2-phone-notch"></div>
+      <div class="lp-v2-phone-screen">
+        <!-- CampusVote branding inside phone screen -->
+        <div class="lp-v2-phone-brand">
+          <span class="lp-v2-phone-brand-icon">🗳️</span>
+          <span class="lp-v2-phone-brand-text">CampusVote</span>
+        </div>
+        <div class="lp-v2-ballot-wrap">
+          <div class="lp-v2-ballot-paper">
+            <div class="lp-v2-ballot-check">
+              <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="url(#bpCheck)"/><polyline points="9,16 14,21 23,11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="bpCheck" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs></svg>
+            </div>
+            <div class="lp-v2-ballot-lines"><span></span><span></span></div>
+          </div>
+          <div class="lp-v2-box">
+            <div class="lp-v2-box-lid"><div class="lp-v2-box-slot"></div></div>
+            <div class="lp-v2-box-body">
+              <div class="lp-v2-box-icon">
+                <svg viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="24" height="24" rx="6" fill="url(#boxIcon)"/><polyline points="9,16 14,21 23,11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="boxIcon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="lp-v2-phone-bar"></div>
+    </div>
+
+    <!-- Three indicator dots -->
+    <div class="lp-v2-dots">
+      <span class="lp-v2-dot lp-v2-dot-blue"></span>
+      <span class="lp-v2-dot lp-v2-dot-orange"></span>
+      <span class="lp-v2-dot lp-v2-dot-pink"></span>
+    </div>
+
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="lp-scroll-hint">
+    <div class="lp-scroll-dot"></div>
+  </div>
+
+</header>
+
+<!-- ═══ FEATURES ══════════════════════════════════════════════════ -->
+<section class="lp-features" id="features">
+  <div class="lp-section-inner">
+    <p class="lp-section-eyebrow lp-reveal">Why CampusVote?</p>
+    <h2 class="lp-section-title lp-reveal">Everything you need for a fair election</h2>
+    <div class="lp-features-grid">
+
+      <div class="lp-feature-card lp-reveal">
+        <div class="lp-feature-icon-wrap lp-icon-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Secure Voting</h3>
+        <p>Encrypted sessions ensure every vote is protected and completely tamper-proof.</p>
+      </div>
+
+      <div class="lp-feature-card lp-reveal" style="animation-delay:0.1s">
+        <div class="lp-feature-icon-wrap lp-icon-teal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Fast Results</h3>
+        <p>Watch animated results update in real-time as votes are cast across the campus.</p>
+      </div>
+
+      <div class="lp-feature-card lp-reveal" style="animation-delay:0.2s">
+        <div class="lp-feature-icon-wrap lp-icon-emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Student Transparency</h3>
+        <p>Built for students, by students — participate from any device, anywhere.</p>
+      </div>
+
+      <div class="lp-feature-card lp-reveal" style="animation-delay:0.3s">
+        <div class="lp-feature-icon-wrap lp-icon-lime">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Admin Control</h3>
+        <p>Powerful admin tools to manage elections, nominations, and results with ease.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ANNOUNCEMENTS SLIDER ══════════════════════════════════════ -->
+<section class="lp-slider-section lp-reveal">
+  <div class="lp-section-inner">
+    <p class="lp-section-eyebrow">📢 Announcements</p>
+    <h2 class="lp-section-title">Election Highlights</h2>
+    <div class="lp-slider-wrapper">
+      <div class="lp-slider" id="lpSlider">
+
+        {# ── Dynamic elections from DB ── #}
+        {% if elections %}
+          {% for e in elections %}
+            {% set is_first = loop.first %}
+
+            {# Determine status label + icon + tag #}
+            {% if e.status == 'active' %}
+              {% set slide_icon = '🗳️' %}
+              {% set slide_tag  = 'Voting Open' %}
+              {% set slide_tag_class = 'lp-slide-tag lp-tag-active' %}
+              {% set slide_desc = 'Voting is currently open for this election. Log in to cast your vote before the deadline!' %}
+            {% elif e.status == 'closed' %}
+              {% set slide_icon = '🏆' %}
+              {% set slide_tag  = 'Closed' %}
+              {% set slide_tag_class = 'lp-slide-tag lp-tag-closed' %}
+              {% set slide_desc = 'This election has ended. Log in to view the results and see who won.' %}
+            {% else %}
+              {% set slide_icon = '📋' %}
+              {% set slide_tag  = 'Upcoming' %}
+              {% set slide_tag_class = 'lp-slide-tag lp-tag-upcoming' %}
+              {% set slide_desc = 'This election is coming up soon. Nominations may be open — log in to check your eligibility.' %}
+            {% endif %}
+
+            {# Category label #}
+            {% if e.election_category == 'central' %}
+              {% set cat_label = '🏛️ Central Election' %}
+            {% else %}
+              {% set cat_label = '🎓 CR Election' %}
+            {% endif %}
+
+          <div class="lp-slide {% if is_first %}lp-slide-active{% endif %}">
+            <div class="lp-slide-meta">
+              <span class="lp-slide-cat">{{ cat_label }}</span>
+            </div>
+            <div class="lp-slide-icon">{{ slide_icon }}</div>
+            <h3>{{ e.title }}</h3>
+            <p>{{ slide_desc }}</p>
+            <div class="lp-slide-footer">
+              <span class="{{ slide_tag_class }}">{{ slide_tag }}</span>
+              {% if e.election_start_date and e.election_end_date %}
+              <span class="lp-slide-dates">📅 {{ e.election_start_date }} — {{ e.election_end_date }}</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+
+        {# ── Fallback when no elections exist yet ── #}
+        {% else %}
+          <div class="lp-slide lp-slide-active">
+            <div class="lp-slide-icon">🗳️</div>
+            <h3>No Elections Yet</h3>
+            <p>Elections will appear here once created by the admin. Stay tuned for upcoming campus elections!</p>
+            <span class="lp-slide-tag">Coming Soon</span>
+          </div>
+        {% endif %}
+
+      </div>
+      <div class="lp-slider-controls">
+        <button class="lp-slider-btn" id="lpSliderPrev" aria-label="Previous">&#8592;</button>
+        <div class="lp-slider-dots" id="lpSliderDots"></div>
+        <button class="lp-slider-btn" id="lpSliderNext" aria-label="Next">&#8594;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA BANNER ════════════════════════════════════════════════ -->
+<section class="lp-cta-banner lp-reveal">
+  <div class="lp-cta-inner">
+    <div>
+      <h2>Ready to make your vote count?</h2>
+      <p>Join thousands of students already participating in campus democracy.</p>
+    </div>
+    <a href="{{ url_for('login') }}" class="lp-btn lp-btn-white">Get Started →</a>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════ -->
+<footer class="lp-footer">
+  <div class="lp-footer-inner">
+    <div class="lp-footer-brand">
+      <span class="lp-logo-icon">🗳️</span>
+      <span class="lp-logo-text">CampusVote</span>
+      <p>Empowering student democracy since 2026.</p>
+    </div>
+    <div class="lp-footer-links">
+      <span class="lp-footer-heading">Platform</span>
+      <a href="/">Home</a>
+      <a href="#" onclick="openAboutModal(); return false;">About</a>
+      <a href="{{ url_for('login') }}">Login</a>
+    </div>
+    <div class="lp-footer-links">
+      <span class="lp-footer-heading">Contact</span>
+      <a href="https://mail.google.com/mail/?view=cm&to=campusvote123@gmail.com&su=CampusVote%20Support" target="_blank" rel="noopener">campusvote123@gmail.com</a>
+      <a href="#">Help Center</a>
+    </div>
+  </div>
+  <div class="lp-footer-bottom">
+    <p>&copy; 2026 CampusVote — All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ═══ ABOUT MODAL ══════════════════════════════════════════════ -->
+<div class="about-overlay" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle" onclick="handleAboutOverlayClick(event)">
+  <div class="about-modal">
+
+    <!-- Close button -->
+    <button class="about-close" onclick="closeAboutModal()" aria-label="Close About">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <!-- Scrollable body -->
+    <div class="about-body">
+
+      <!-- ── Header ── -->
+      <div class="about-header">
+        <div class="about-header-icon">🗳️</div>
+        <div class="about-eyebrow">About CampusVote</div>
+        <h2 id="aboutModalTitle" class="about-title">A smarter way to run campus elections</h2>
+        <p class="about-subtitle">
+          CampusVote is a <strong>secure and efficient online voting system</strong> built specifically
+          for campus elections. It replaces paper-based processes with a transparent, digital platform
+          that every student can access from any device — making democratic participation faster,
+          fairer, and fully auditable.
+        </p>
+      </div>
+
+      <!-- ── Key Features ── -->
+      <div class="about-section-label">
+        <span class="about-label-dot"></span> Key Features
+      </div>
+
+      <div class="about-features-grid">
+
+        <div class="about-feature-card">
+          <div class="about-feat-icon about-feat-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div class="about-feat-body">
+            <h3>Secure Voting</h3>
+            <p>Every student gets exactly <strong>one vote per election</strong>. Encrypted sessions and server-side validation prevent duplicate or fraudulent votes, keeping the entire process tamper-proof from start to finish.</p>
+            <span class="about-feat-tag">One student · One vote</span>
+          </div>
+        </div>
+
+        <div class="about-feature-card">
+          <div class="about-feat-icon about-feat-orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div class="about-feat-body">
+            <h3>Nomination Options</h3>
+            <p>Students can put themselves forward through <strong>self-nomination</strong> or <strong>nominate a peer</strong> they believe is the right fit. Both paths are supported with a guided application form including manifesto and achievements.</p>
+            <span class="about-feat-tag">Self-nomination &amp; nominating others</span>
+          </div>
+        </div>
+
+        <div class="about-feature-card">
+          <div class="about-feat-icon about-feat-teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </div>
+          <div class="about-feat-body">
+            <h3>Withdrawal Option</h3>
+            <p>Candidates who need to step back can <strong>withdraw their nomination</strong> at any time before voting begins. Every withdrawal is recorded with a stated reason, ensuring full accountability and transparency.</p>
+            <span class="about-feat-tag">Recorded reasons · Full accountability</span>
+          </div>
+        </div>
+
+        <div class="about-feature-card">
+          <div class="about-feat-icon about-feat-emerald">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+          </div>
+          <div class="about-feat-body">
+            <h3>Automatic Result Generation</h3>
+            <p>Once voting closes, results are <strong>calculated and published instantly</strong> — no manual counting, no delays. Animated bar charts make it easy to see exactly how each candidate performed.</p>
+            <span class="about-feat-tag">Instant · Accurate · Animated</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Benefits ── -->
+      <div class="about-section-label">
+        <span class="about-label-dot about-label-dot-orange"></span> Benefits
+      </div>
+
+      <div class="about-benefits">
+
+        <div class="about-benefit">
+          <div class="about-benefit-icon">🔍</div>
+          <div class="about-benefit-body">
+            <h4>Improved Transparency</h4>
+            <p>Every vote, nomination, and result is logged and visible to authorised stakeholders, eliminating any doubt about the integrity of the outcome.</p>
+          </div>
+        </div>
+
+        <div class="about-benefit">
+          <div class="about-benefit-icon">⚡</div>
+          <div class="about-benefit-body">
+            <h4>Greater Efficiency</h4>
+            <p>No paper forms, no manual tallying. The entire election lifecycle — from nominations to published results — runs in minutes, not days.</p>
+          </div>
+        </div>
+
+        <div class="about-benefit">
+          <div class="about-benefit-icon">🎓</div>
+          <div class="about-benefit-body">
+            <h4>Increased Student Participation</h4>
+            <p>Students vote from any device at any time during the election window, removing the physical and logistical barriers that keep people away from the ballot.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── CTA ── -->
+      <div class="about-cta">
+        <a href="{{ url_for('login') }}" class="lp-btn lp-btn-primary">Get Started →</a>
+        <button class="lp-btn lp-btn-hero-outline" onclick="closeAboutModal()">Close</button>
+      </div>
+
+    </div><!-- /about-body -->
+  </div><!-- /about-modal -->
+</div><!-- /about-overlay -->
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

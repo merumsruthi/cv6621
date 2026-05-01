@@ -1,0 +1,176 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Apply for Nomination – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/green_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="gt-body">
+<div class="gt-bg-mesh"></div>
+
+<nav class="navbar gt-nav" id="mainNav">
+  <a href="/" class="navbar-logo gt-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline gt-btn-outline btn-sm">Dashboard</a>
+    <a href="{{ url_for('student_nominations') }}" class="btn btn-outline gt-btn-outline btn-sm">My Nominations</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages">
+    {% for category, message in messages %}
+      <div class="flash-msg {{ category }}">{{ message }}</div>
+    {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="login-wrapper" id="applyMain" style="padding-top:100px;" data-applied='{{ applied | tojson | safe }}'>
+  <div class="glass-card login-card anim-zoom" style="max-width:650px;">
+    <h2 style="margin-bottom:8px;">Self-Nomination Request</h2>
+    <p style="color:var(--text-muted); margin-bottom:24px;">Submit your candidacy for review by the admin.</p>
+    
+    <form method="POST" action="{{ url_for('student_apply_nomination') }}" enctype="multipart/form-data">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label>Full Name (Auto-filled)</label>
+          <input type="text" value="{{ session.username }}" readonly style="background: rgba(0,0,0,0.05);">
+        </div>
+        <div class="form-group">
+          <label>Roll Number (Auto-filled)</label>
+          <input type="text" value="{{ session.roll_number }}" readonly style="background: rgba(0,0,0,0.05);">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Select Election</label>
+        <select name="election_id" id="electionSelect" required onchange="updatePositions()">
+          <option value="" disabled selected>-- Choose an Election --</option>
+          {% for e in open_elections %}
+          <option value="{{ e.id }}"
+                  data-category="{{ e.election_category }}"
+                  {% if not e.nomination_open %}disabled{% endif %}>
+            {{ e.title }} ({{ e.election_category.capitalize() }})
+            {% if not e.nomination_open %} — Nominations Closed{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+        {% if not open_elections %}
+        <p style="color:#f87171; font-size:0.85rem; margin-top:8px;">
+          ⚠️ No active elections available. Ask your admin to create one or extend the nomination window.
+        </p>
+        {% elif open_elections | selectattr('nomination_open') | list | length == 0 %}
+        <p style="color:#fbbf24; font-size:0.85rem; margin-top:8px;">
+          ⚠️ All nomination windows are currently closed. Contact your admin to reopen them.
+        </p>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Select Position</label>
+        <select name="position" id="positionSelect" required disabled>
+          <option value="" disabled selected>-- Select an election first --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Profile Picture (Optional)</label>
+        <input type="file" name="photo" accept="image/*">
+      </div>
+      
+      <div class="form-group">
+        <label>Your Manifesto / Vision</label>
+        <textarea name="manifesto" rows="4" placeholder="Why should students vote for you? What are your goals?" required></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>Past Achievements (Optional)</label>
+        <textarea name="achievements" rows="3" placeholder="List any notable achievements, awards, or previous roles..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>Upload Certificates / Proof (Optional)</label>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">You can select multiple files (PDF, PNG, JPG).</p>
+        <input type="file" name="certificates" accept=".pdf, .png, .jpg, .jpeg" multiple>
+      </div>
+
+      <!-- ── Campaign Video Upload ── -->
+      <div class="form-group cv-video-group">
+        <label class="cv-video-label">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          Campaign Video <span class="cv-optional-badge">Optional</span>
+        </label>
+        <p class="cv-video-hint">Upload a short video (up to 50 MB) to introduce yourself to voters. Accepted formats: <strong>MP4, MOV, WEBM</strong>.</p>
+        <div class="cv-dropzone" id="cvDropzone">
+          <div class="cv-dropzone-inner">
+            <div class="cv-dropzone-icon">🎬</div>
+            <p class="cv-dropzone-text">Drag &amp; drop your video here, or <span class="cv-browse-link">browse</span></p>
+            <p class="cv-dropzone-sub">MP4 · MOV · WEBM &nbsp;·&nbsp; Max 50 MB</p>
+          </div>
+          <input type="file" name="campaign_video" id="campaignVideoInput" accept=".mp4,.mov,.webm" class="cv-file-input">
+        </div>
+        <div class="cv-video-feedback" id="cvVideoFeedback" style="display:none;"></div>
+        <div class="cv-video-preview" id="cvVideoPreview" style="display:none;">
+          <video id="cvPreviewPlayer" controls class="cv-preview-player"></video>
+          <button type="button" class="cv-remove-btn" id="cvRemoveBtn" onclick="removeCampaignVideo()">✕ Remove</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-glow gt-btn-primary" style="width:100%; margin-top: 10px;">Submit Application</button>
+    </form>
+  </div>
+</main>
+
+<script>
+  const centralRoles = ['President', 'Vice President', 'Secretary', 'Treasurer', 'Joint Secretary'];
+  const classRoles = ['CR1', 'CR2'];
+
+  function updatePositions() {
+    const mainEl = document.getElementById('applyMain');
+    const applied = JSON.parse(mainEl.dataset.applied || '[]');
+    const electionSelect = document.getElementById('electionSelect');
+    const positionSelect = document.getElementById('positionSelect');
+    const selectedOption = electionSelect.options[electionSelect.selectedIndex];
+    
+    if (!selectedOption || !selectedOption.value || selectedOption.disabled) {
+      positionSelect.innerHTML = '<option value="" disabled selected>-- Select an election first --</option>';
+      positionSelect.disabled = true;
+      return;
+    }
+
+    const category = selectedOption.getAttribute('data-category');
+    const electionId = parseInt(selectedOption.value);
+    const roles = category === 'central' ? centralRoles : classRoles;
+
+    positionSelect.innerHTML = '<option value="" disabled selected>-- Choose a Position --</option>';
+    positionSelect.disabled = false;
+
+    roles.forEach(role => {
+      const option = document.createElement('option');
+      option.value = role;
+      
+      // Check if already applied
+      const isAlreadyApplied = applied.some(a => a[0] === electionId && a[1] === role);
+      if (isAlreadyApplied) {
+        option.textContent = role + ' (Already Applied)';
+        option.disabled = true;
+      } else {
+        option.textContent = role;
+      }
+      
+      positionSelect.appendChild(option);
+    });
+  }
+</script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/campaign_video.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dark_mode.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>
